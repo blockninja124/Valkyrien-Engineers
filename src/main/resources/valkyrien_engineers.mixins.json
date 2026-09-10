@@ -3,10 +3,11 @@
   "minVersion": "0.8",
   "package": "com.blockninja.valkyrien_engineers.mixin",
   "compatibilityLevel": "JAVA_8",
-  "refmap": "valkyrien_engineers.refmap.json",
+  "refmap": "mixins.valkyrien_engineers.refmap.json",
   "mixins": [
   ],
   "client": [
+    "MinecraftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -14,11 +14,14 @@ class ValkyrienEngineers {
 
     init {
         val modEventBus = FMLJavaModLoadingContext.get().modEventBus
+        val context = FMLJavaModLoadingContext.get()
 
         modEventBus.addListener(::init)
         if (FMLEnvironment.dist.isClient) {
             modEventBus.addListener(ValkyrienEngineersClient.Companion::clientInit)
         }
+
+        ModBlocks.register(context)
     }
 
     companion object {

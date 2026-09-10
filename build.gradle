@@ -70,13 +70,20 @@ repositories {
     //Most dependencies are mirrored to the VS Maven, so by default only it is included alongside mavenLocal and KFF.
     mavenLocal()
     maven {
-        name = "Valkyrien Skies Internal"
-        url = 'https://maven.valkyrienskies.org'
+        name = "Modrinth"
+        url = "https://api.modrinth.com/maven"
+        content { includeGroup "maven.modrinth" }
     }
     maven {
         name = 'Kotlin for Forge'
         url = 'https://thedarkcolour.github.io/KotlinForForge/'
         content { includeGroup "thedarkcolour" }
+    }
+
+    // Should always be the last maven
+    maven {
+        name = "Valkyrien Skies Internal"
+        url = 'https://maven.valkyrienskies.org'
     }
 }
 
@@ -117,6 +124,7 @@ dependencies {
     modImplementation "thedarkcolour:kotlinforforge:4.11.0"
     // endregion
 
+    modImplementation("maven.modrinth:zerocore:1.20.1-2.1.45")
     // Create
     //modImplementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
     //modImplementation("net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}")
