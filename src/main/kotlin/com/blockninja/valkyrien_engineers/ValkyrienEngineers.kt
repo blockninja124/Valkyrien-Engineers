@@ -1,0 +1,35 @@
+package com.blockninja.valkyrien_engineers;
+
+import net.minecraftforge.fml.common.Mod
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext
+import net.minecraftforge.fml.loading.FMLEnvironment
+import org.valkyrienskies.mod.api.vsApi
+import com.blockninja.valkyrien_engineers.client.ValkyrienEngineersClient
+import com.blockninja.valkyrien_engineers.ValkyrienEngineers.Companion.MOD_ID
+
+
+@Mod(MOD_ID)
+class ValkyrienEngineers {
+
+    init {
+        val modEventBus = FMLJavaModLoadingContext.get().modEventBus
+
+        modEventBus.addListener(::init)
+        if (FMLEnvironment.dist.isClient) {
+            modEventBus.addListener(ValkyrienEngineersClient.Companion::clientInit)
+        }
+    }
+
+    companion object {
+        const val MOD_ID = "valkyrien_engineers"
+
+        @JvmStatic
+        fun init(event: FMLCommonSetupEvent) {
+            // Put anything initialized on forge-side here.
+            vsApi.physTickEvent.on {
+
+            }
+        }
+    }
+}
