@@ -19,6 +19,9 @@ import org.valkyrienskies.mod.common.util.toJOMLD
 @OptIn(VsBeta::class)
 class GyroControl: ShipPhysicsListener {
     @Volatile
+    var dampeners = true
+
+    @Volatile
     var xRot = 0.0
     @Volatile
     var yRot = 0.0
