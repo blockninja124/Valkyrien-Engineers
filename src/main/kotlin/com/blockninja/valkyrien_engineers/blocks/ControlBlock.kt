@@ -1,13 +1,13 @@
 package com.blockninja.valkyrien_engineers.blocks
 
 import com.blockninja.valkyrien_engineers.ModEntities
+import com.blockninja.valkyrien_engineers.ships.GyroControl
 import net.minecraft.commands.arguments.EntityAnchorArgument
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
-import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
-import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.Level
@@ -15,22 +15,16 @@ import net.minecraft.world.level.block.*
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.phys.BlockHitResult
-import org.joml.Quaterniond
-import org.joml.Quaterniondc
 import org.joml.Vector3d
 import org.joml.Vector3dc
-import org.spongepowered.asm.mixin.Unique
-import org.valkyrienskies.core.api.ships.properties.ShipTransform
-import org.valkyrienskies.core.internal.world.VsiPlayer
 import org.valkyrienskies.core.util.x
 import org.valkyrienskies.core.util.y
 import org.valkyrienskies.core.util.z
+import org.valkyrienskies.mod.common.getLoadedShipManagingPos
 import org.valkyrienskies.mod.common.getShipManagingPos
-import org.valkyrienskies.mod.common.playerWrapper
 import org.valkyrienskies.mod.common.util.toDoubles
 import org.valkyrienskies.mod.common.util.toJOMLD
 import org.valkyrienskies.mod.common.util.toMinecraft
-import org.valkyrienskies.mod.common.vsCore
 
 class ControlBlock(): HorizontalDirectionalBlock(
         Properties.of().strength(1.0f, 120.0f).sound(SoundType.WOOL)
@@ -38,6 +32,24 @@ class ControlBlock(): HorizontalDirectionalBlock(
 
     init {
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH))
+    }
+
+    override fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState, movedByPiston: Boolean) {
+        if (level !is ServerLevel) return
+        val ship = level.getLoadedShipManagingPos(pos) ?: return
+        GyroControl.getOrCreate(ship).forward_dir = state.getValue(FACING).normal.toJOMLD()
+    }
+
+    override fun onRemove(
+        state: BlockState,
+        level: Level,
+        pos: BlockPos,
+        newState: BlockState,
+        movedByPiston: Boolean
+    ) {
+        if (level !is ServerLevel) return
+        val ship = level.getLoadedShipManagingPos(pos) ?: return
+
     }
 
     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
@@ -76,6 +88,7 @@ class ControlBlock(): HorizontalDirectionalBlock(
         }
 
         level.addFreshEntity(seatEntity)
+
 
         val direction = level.getShipManagingPos(pos)?.shipToWorld?.transformDirection(facing.opposite.normal.toJOMLD()) ?: facing.opposite.normal.toJOMLD()
         val lookPos = player.eyePosition.add(direction.toMinecraft())

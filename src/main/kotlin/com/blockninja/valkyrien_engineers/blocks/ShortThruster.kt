@@ -45,6 +45,10 @@ class ShortThruster(properties: Properties) : DirectionalBlock(properties) {
         newState: BlockState,
         movedByPiston: Boolean
     ) {
-
+        if (level !is ServerLevel) return
+        val ship = level.getLoadedShipManagingPos(pos) ?: return
+        ShipControl.getOrCreate(ship).available_thrusters.getOrPut(state.getValue(FACING).opposite) {
+            mutableSetOf()
+        }.remove(pos.asLong())
     }
 }
