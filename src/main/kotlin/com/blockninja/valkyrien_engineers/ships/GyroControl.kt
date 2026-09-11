@@ -66,6 +66,12 @@ class GyroControl: ShipPhysicsListener {
         val torque = Vector3d(up).mul(-yRot * strength)
             .fma(xRot * strength, right)
 
+        val yawAxis = forward.cross(right, Vector3d())
+        // Damp any rotation the player isn't actively commanding on that axis.
+        if (xRot == 0.0) torque.fma(-pitchRate * strength * 0.8, right)
+        if (yRot == 0.0) torque.fma(yawRate * strength * 0.8, yawAxis)
+        torque.fma(-rollRate * strength * 0.8, forward)
+
         physShip.applyModelTorque(torque)
     }
 
