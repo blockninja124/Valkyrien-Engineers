@@ -1,6 +1,7 @@
 package com.blockninja.valkyrien_engineers
 
 import com.blockninja.valkyrien_engineers.ValkyrienEngineers.Companion.MOD_ID
+import com.blockninja.valkyrien_engineers.blocks.ControlBlock
 import net.minecraft.world.level.ClipContext
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockBehaviour
@@ -14,8 +15,11 @@ import java.util.function.Supplier
 object ModBlocks {
     val BLOCKS: DeferredRegister<Block> = DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID)
 
-    val ROCK_BLOCK: RegistryObject<Block> =
-        BLOCKS.register("rock", Supplier { Block(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)) })
+    @JvmStatic
+    val CONTROL_BLOCK: RegistryObject<Block> =
+        BLOCKS.register("control_block", Supplier {
+            ControlBlock()
+        })
 
     fun register(context: FMLJavaModLoadingContext) {
         BLOCKS.register(context.modEventBus)

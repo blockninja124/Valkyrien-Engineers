@@ -1,0 +1,61 @@
+package com.blockninja.valkyrien_engineers.entity
+
+import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket
+import net.minecraft.client.Minecraft
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.EntityType
+import net.minecraft.world.level.Level
+import org.joml.Vector3f
+import org.valkyrienskies.mod.common.config.VSKeyBindings
+import org.valkyrienskies.mod.common.vsCore
+
+class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entityType, level) {
+    init {
+        // Don't prevent blocks colliding with this entity from being placed
+        blocksBuilding = false
+        // Don't collide with terrain
+        noPhysics = true
+    }
+
+    override fun shouldRender(x: Double, y: Double, z: Double): Boolean {
+        return false
+    }
+    override fun tick() {
+        super.tick()
+        if (!level().isClientSide && passengers.isEmpty()) {
+            // Kill this entity if nothing is riding it
+            kill()
+            return
+        }
+
+        if (level().isClientSide) sendDrivingPacket()
+    }
+
+    private fun sendDrivingPacket() {
+        // todo: custom keybinds for going up down and all around but for now lets just use the mc defaults
+        val opts = Minecraft.getInstance().options
+        val forward = opts.keyUp.isDown
+        val backward = opts.keyDown.isDown
+        val left = opts.keyLeft.isDown
+        val right = opts.keyRight.isDown
+        val up = opts.keyJump.isDown
+        val sprint = this.controllingPassenger?.isSprinting == true
+        val down = VSKeyBindings.shipDown.get().isDown
+
+        val impulse = Vector3f()
+        impulse.z = if (forward == backward) 0.0f else if (forward) 1.0f else -1.0f
+        impulse.x = if (left == right) 0.0f else if (left) 1.0f else -1.0f
+        impulse.y = if (up == down) 0.0f else if (up) 1.0f else -1.0f
+
+        with(vsCore.simplePacketNetworking) {
+            ControlSeatInputPacket(impulse, sprint).sendToServer()
+        }
+    }
+
+    override fun defineSynchedData() {}
+
+    override fun readAdditionalSaveData(p0: CompoundTag) {}
+
+    override fun addAdditionalSaveData(p0: CompoundTag) {}
+}

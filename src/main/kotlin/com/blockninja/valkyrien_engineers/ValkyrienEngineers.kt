@@ -7,6 +7,7 @@ import net.minecraftforge.fml.loading.FMLEnvironment
 import org.valkyrienskies.mod.api.vsApi
 import com.blockninja.valkyrien_engineers.client.ValkyrienEngineersClient
 import com.blockninja.valkyrien_engineers.ValkyrienEngineers.Companion.MOD_ID
+import com.blockninja.valkyrien_engineers.ModPackets
 
 
 @Mod(MOD_ID)
@@ -19,9 +20,15 @@ class ValkyrienEngineers {
         modEventBus.addListener(::init)
         if (FMLEnvironment.dist.isClient) {
             modEventBus.addListener(ValkyrienEngineersClient.Companion::clientInit)
+            modEventBus.addListener(ValkyrienEngineersClient.Companion::registerEntityRenderers)
         }
 
+        ModPackets.register()
+        ModPackets.registerHandlers()
+
         ModBlocks.register(context)
+        ModItems.register(context)
+        ModEntities.register(context)
     }
 
     companion object {
