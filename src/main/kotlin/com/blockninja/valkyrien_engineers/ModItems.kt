@@ -18,6 +18,12 @@ object ModItems {
             BlockItem(ModBlocks.CONTROL_BLOCK.get(), Item.Properties())
         })
 
+    @JvmStatic
+    val THRUSTER_BLOCK_ITEM: RegistryObject<Item> =
+        ITEMS.register("thruster_block", Supplier {
+            BlockItem(ModBlocks.THRUSTER.get(), Item.Properties())
+        })
+
     fun register(context: FMLJavaModLoadingContext) {
         ITEMS.register(context.modEventBus)
     }

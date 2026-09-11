@@ -1,6 +1,14 @@
 package com.blockninja.valkyrien_engineers
 
+import com.blockninja.valkyrien_engineers.entity.ControlSeatEntity
 import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket
+import com.blockninja.valkyrien_engineers.ships.ShipControl
+import net.minecraft.server.level.ServerPlayer
+import org.joml.Vector3d
+import org.valkyrienskies.core.api.ships.LoadedServerShip
+import org.valkyrienskies.mod.common.entity.ShipMountingEntity
+import org.valkyrienskies.mod.common.getLoadedShipManagingPos
+import org.valkyrienskies.mod.common.util.MinecraftPlayer
 import org.valkyrienskies.mod.common.vsCore
 
 object ModPackets {
@@ -10,22 +18,17 @@ object ModPackets {
 
     fun registerHandlers() = with(vsCore.simplePacketNetworking) {
         ControlSeatInputPacket::class.registerServerHandler { driving, iPlayer ->
-            println(driving)
-            /*val player = (iPlayer as MinecraftPlayer).player as ServerPlayer
-            val seat = player.vehicle as? ShipMountingEntity
+            val player = (iPlayer as MinecraftPlayer).player as ServerPlayer
+            val seat = player.vehicle as? ControlSeatEntity
                 ?: return@registerServerHandler
-            if (seat.isController) {
-                val ship = seat.level().getLoadedShipManagingPos(seat.blockPosition()) as? LoadedServerShip
-                    ?: return@registerServerHandler
 
-                val attachment: SeatedControllingPlayer = ship.getAttachment<SeatedControllingPlayer>()
-                    ?: SeatedControllingPlayer(seat.direction.opposite).apply { ship.setAttachment(this) }
+            val ship = seat.level().getLoadedShipManagingPos(seat.blockPosition()) as? LoadedServerShip
+                ?: return@registerServerHandler
 
-                attachment.forwardImpulse = driving.impulse.z
-                attachment.leftImpulse = driving.impulse.x
-                attachment.upImpulse = driving.impulse.y
-                attachment.sprintOn = driving.sprint
-            }*/
+            val attachment = ShipControl.getOrCreate(ship)
+
+            attachment.input = Vector3d(driving.impulse)
+
         }
     }
 }
