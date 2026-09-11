@@ -18,19 +18,22 @@ class ShipControl: ShipPhysicsListener {
     @Volatile
     var input = Vector3d()
     @Volatile
-    var available_thrusters: MutableMap<Direction, MutableList<BlockPos>> = mutableMapOf()
+    var available_thrusters: MutableMap<Direction, MutableSet<Long>> = mutableMapOf()
 
     @OptIn(PhysTickOnly::class)
-    override fun physTick(
-        physShip: PhysShip,
-        physLevel: PhysLevel
-    ) {
-        val dir = Direction.getNearest(input.x, input.y, input.z)
-        val thrust = available_thrusters.getOrDefault(dir, listOf())
-        thrust.forEach {
-            physShip.applyModelForce(dir.normal.multiply(30000).toJOMLD(), it.center.toJOML())
+    override fun physTick(physShip: PhysShip, physLevel: PhysLevel) {
+        val input = this.input
+        if (input.lengthSquared() == 0.0) return
+
+        available_thrusters.forEach { (dir, thrusters) ->
+            val dirVec = dir.normal.toJOMLD()
+            val amount = dirVec.dot(input)
+            if (amount <= 0.0) return@forEach
+            val force = Vector3d(dirVec).mul(amount * 30000.0)
+            repeat(thrusters.size) { physShip.applyModelForce(force) }
         }
     }
+
 
     companion object {
         @OptIn(GameTickOnly::class)

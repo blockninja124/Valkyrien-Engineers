@@ -4,18 +4,38 @@ import com.blockninja.valkyrien_engineers.ships.ShipControl
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.DirectionalBlock
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.block.state.StateDefinition
 import org.valkyrienskies.mod.common.getLoadedShipManagingPos
 
-class ShortThruster(properties: Properties) : Block(properties) {
+class ShortThruster(properties: Properties) : DirectionalBlock(properties) {
+    init {
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH))
+    }
+
+    override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+        builder.add(FACING)
+    }
+
+    override fun getStateForPlacement(context: BlockPlaceContext): BlockState {
+        var direction = context.nearestLookingDirection.opposite
+        if (context.player?.isShiftKeyDown ?: false) {
+            direction = direction.opposite
+        }
+        return defaultBlockState().setValue(FACING, direction)
+    }
+
+
     override fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState, movedByPiston: Boolean) {
         if (level !is ServerLevel) return
         val ship = level.getLoadedShipManagingPos(pos) ?: return
-        ShipControl.getOrCreate(ship).available_thrusters.getOrPut(Direction.UP) {
-            mutableListOf()
-        }.add(pos)
+        ShipControl.getOrCreate(ship).available_thrusters.getOrPut(state.getValue(FACING).opposite) {
+            mutableSetOf()
+        }.add(pos.asLong())
     }
 
     override fun onRemove(
