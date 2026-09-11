@@ -4,25 +4,33 @@ import com.blockninja.valkyrien_engineers.ModEntities
 import net.minecraft.commands.arguments.EntityAnchorArgument
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.block.Block
-import net.minecraft.world.level.block.HorizontalDirectionalBlock
-import net.minecraft.world.level.block.Mirror
-import net.minecraft.world.level.block.Rotation
-import net.minecraft.world.level.block.SoundType
+import net.minecraft.world.level.block.*
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.phys.BlockHitResult
-import net.minecraft.world.phys.Vec3
+import org.joml.Quaterniond
+import org.joml.Quaterniondc
 import org.joml.Vector3d
 import org.joml.Vector3dc
+import org.spongepowered.asm.mixin.Unique
+import org.valkyrienskies.core.api.ships.properties.ShipTransform
+import org.valkyrienskies.core.internal.world.VsiPlayer
 import org.valkyrienskies.core.util.x
 import org.valkyrienskies.core.util.y
 import org.valkyrienskies.core.util.z
+import org.valkyrienskies.mod.common.getShipManagingPos
+import org.valkyrienskies.mod.common.playerWrapper
+import org.valkyrienskies.mod.common.util.toDoubles
+import org.valkyrienskies.mod.common.util.toJOMLD
+import org.valkyrienskies.mod.common.util.toMinecraft
+import org.valkyrienskies.mod.common.vsCore
 
 class ControlBlock(): HorizontalDirectionalBlock(
         Properties.of().strength(1.0f, 120.0f).sound(SoundType.WOOL)
@@ -63,12 +71,18 @@ class ControlBlock(): HorizontalDirectionalBlock(
             moveTo(seatEntityPos.x, seatEntityPos.y, seatEntityPos.z)
             lookAt(
                 EntityAnchorArgument.Anchor.EYES,
-                Vec3(facing.stepX.toDouble(), 0.0, facing.stepZ.toDouble()).add(position())
+                state.getValue(FACING).normal.toDoubles().add(position())
             )
         }
 
         level.addFreshEntity(seatEntity)
+
+        val direction = level.getShipManagingPos(pos)?.shipToWorld?.transformDirection(facing.opposite.normal.toJOMLD()) ?: facing.opposite.normal.toJOMLD()
+        val lookPos = player.eyePosition.add(direction.toMinecraft())
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, lookPos)
+
         player.startRiding(seatEntity)
+
         return InteractionResult.CONSUME
     }
 }

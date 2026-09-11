@@ -1,6 +1,7 @@
 package com.blockninja.valkyrien_engineers.entity
 
 import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket
+import com.blockninja.valkyrien_engineers.packets.ControlSeatMousePacket
 import net.minecraft.client.Minecraft
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.entity.Entity
@@ -58,4 +59,21 @@ class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entity
     override fun readAdditionalSaveData(p0: CompoundTag) {}
 
     override fun addAdditionalSaveData(p0: CompoundTag) {}
+
+    // Only updated/stored in client
+    var xRotOld = 0.0
+    var yRotOld = 0.0
+
+    // Called from client side
+    fun handlePassengerLook(yRot: Double, xRot: Double) {
+        // Save on packet spam
+        if (xRot != xRotOld || yRot != yRotOld) {
+            with(vsCore.simplePacketNetworking) {
+                ControlSeatMousePacket(xRot, yRot).sendToServer()
+            }
+            xRotOld = xRot
+            yRotOld = yRot
+        }
+
+    }
 }

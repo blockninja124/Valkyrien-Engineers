@@ -5,9 +5,11 @@
   "compatibilityLevel": "JAVA_8",
   "refmap": "mixins.valkyrien_engineers.refmap.json",
   "mixins": [
+    "MixinEntity"
   ],
   "client": [
-    "MinecraftMixin"
+    "MinecraftMixin",
+    "accessor.CameraAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
