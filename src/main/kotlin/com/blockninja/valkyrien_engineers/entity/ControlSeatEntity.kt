@@ -1,5 +1,6 @@
 package com.blockninja.valkyrien_engineers.entity
 
+import com.blockninja.valkyrien_engineers.client.ModKeyBindings
 import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket
 import com.blockninja.valkyrien_engineers.packets.ControlSeatMousePacket
 import net.minecraft.client.Minecraft
@@ -44,8 +45,8 @@ class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entity
         val sprint = this.controllingPassenger?.isSprinting == true
         val down = VSKeyBindings.shipDown.get().isDown
 
-        val rollLeft = opts.keyDrop.isDown
-        val rollRight = opts.keyInventory.isDown
+        val rollLeft = ModKeyBindings.rollLeft.isDown
+        val rollRight = ModKeyBindings.rollRight.isDown
 
         val impulse = Vector3f()
         impulse.z = if (forward == backward) 0.0f else if (forward) 1.0f else -1.0f

@@ -1,5 +1,6 @@
 package com.blockninja.valkyrien_engineers.mixin;
 
+import com.blockninja.valkyrien_engineers.client.ModKeyBindings;
 import com.blockninja.valkyrien_engineers.entity.ControlSeatEntity;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.KeyMapping;
@@ -46,6 +47,22 @@ public class MinecraftMixin {
     }
 
     /**
+     * Only suppress if our keybinds actually conflict
+     */
+    @Unique
+    private boolean valkyrien_engineers$consume(KeyMapping keyMapping, KeyMapping expected, String which) {
+        if (valkyrien_engineers$check(keyMapping, expected, which)
+            && valkyrien_engineers$isPiloting()
+            && ModKeyBindings.conflictsWithRoll(keyMapping)) {
+            while (keyMapping.consumeClick()) {
+                // drain, so it doesn't trigger when the player dismounts
+            }
+            return false;
+        }
+        return keyMapping.consumeClick();
+    }
+
+    /**
      * Cancel the E key
      */
     @Redirect(
@@ -57,14 +74,7 @@ public class MinecraftMixin {
         )
     )
     private boolean valkyrien_engineers$suppressInventoryKey(KeyMapping keyMapping) {
-        if (valkyrien_engineers$check(keyMapping, this.options.keyInventory, "keyInventory")
-            && valkyrien_engineers$isPiloting()) {
-            while (keyMapping.consumeClick()) {
-                // drain, so it doesn't trigger when the player dismounts
-            }
-            return false;
-        }
-        return keyMapping.consumeClick();
+        return valkyrien_engineers$consume(keyMapping, this.options.keyInventory, "keyInventory");
     }
 
     /**
@@ -79,13 +89,6 @@ public class MinecraftMixin {
         )
     )
     private boolean valkyrien_engineers$suppressDropKey(KeyMapping keyMapping) {
-        if (valkyrien_engineers$check(keyMapping, this.options.keyDrop, "keyDrop")
-            && valkyrien_engineers$isPiloting()) {
-            while (keyMapping.consumeClick()) {
-                // drain, so it doesn't trigger when the player dismounts
-            }
-            return false;
-        }
-        return keyMapping.consumeClick();
+        return valkyrien_engineers$consume(keyMapping, this.options.keyDrop, "keyDrop");
     }
 }

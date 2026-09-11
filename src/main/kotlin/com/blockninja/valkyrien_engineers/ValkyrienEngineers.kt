@@ -5,6 +5,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext
 import net.minecraftforge.fml.loading.FMLEnvironment
 import org.valkyrienskies.mod.api.vsApi
+import com.blockninja.valkyrien_engineers.client.ModKeyBindings
 import com.blockninja.valkyrien_engineers.client.ValkyrienEngineersClient
 import com.blockninja.valkyrien_engineers.ValkyrienEngineers.Companion.MOD_ID
 import com.blockninja.valkyrien_engineers.ModPackets
@@ -25,6 +26,7 @@ class ValkyrienEngineers {
         if (FMLEnvironment.dist.isClient) {
             modEventBus.addListener(ValkyrienEngineersClient.Companion::clientInit)
             modEventBus.addListener(ValkyrienEngineersClient.Companion::registerEntityRenderers)
+            modEventBus.addListener(ModKeyBindings::register)
         }
 
         ModPackets.register()
