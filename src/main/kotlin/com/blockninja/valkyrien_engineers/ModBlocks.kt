@@ -2,7 +2,8 @@ package com.blockninja.valkyrien_engineers
 
 import com.blockninja.valkyrien_engineers.ValkyrienEngineers.Companion.MOD_ID
 import com.blockninja.valkyrien_engineers.blocks.ControlBlock
-import com.blockninja.valkyrien_engineers.blocks.ShortThruster
+import com.blockninja.valkyrien_engineers.blocks.GyroBlock
+import com.blockninja.valkyrien_engineers.blocks.ShortThrusterBlock
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext
@@ -23,7 +24,13 @@ object ModBlocks {
     @JvmStatic
     val THRUSTER: RegistryObject<Block> =
         BLOCKS.register("thruster", Supplier {
-            ShortThruster(Properties.of())
+            ShortThrusterBlock(Properties.of())
+        })
+
+    @JvmStatic
+    val GYRO: RegistryObject<Block> =
+        BLOCKS.register("gyro", Supplier {
+            GyroBlock()
         })
 
     fun register(context: FMLJavaModLoadingContext) {

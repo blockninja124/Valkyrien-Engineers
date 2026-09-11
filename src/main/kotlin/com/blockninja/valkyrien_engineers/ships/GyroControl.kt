@@ -23,9 +23,11 @@ class GyroControl: ShipPhysicsListener {
     @Volatile
     var yRot = 0.0
 
-    /** Roll command from Q/E. -1 = roll left, 1 = roll right, 0 = hold level. */
     @Volatile
     var roll = 0.0
+
+    @Volatile
+    var gyro_count = 0
 
     /**
      * The "forward direction" of the ship in model space.
@@ -34,14 +36,10 @@ class GyroControl: ShipPhysicsListener {
     @Volatile
     var forward_dir: Vector3dc = Vector3d()
 
-    // TODO: available_gyros
-    //@Volatile
-    //var available_thrusters: MutableMap<Direction, MutableSet<Long>> = mutableMapOf()
-
     @OptIn(PhysTickOnly::class)
     override fun physTick(physShip: PhysShip, physLevel: PhysLevel) {
         // angularVelocity is in worldspace, and is radians
-        println(physShip.angularVelocity.toNiceString())
+        //println(physShip.angularVelocity.toNiceString())
 
         val forward = Vector3d(forward_dir)
         if (forward.lengthSquared() < 1e-6) return
@@ -58,21 +56,21 @@ class GyroControl: ShipPhysicsListener {
         val pitchRate =  omega.dot(right)
         val yawRate   = -omega.dot(forward.cross(right, Vector3d()))
         val rollRate  =  omega.dot(forward)
-        println("pyr:")
-        println(pitchRate)
-        println(yawRate)
-        println(rollRate)
-        println("---")
-        
-        // Should change this later
-        val strength = physShip.mass * 10
+        //println("pyr:")
+        //println(pitchRate)
+        //println(yawRate)
+        //println(rollRate)
+        //println("---")
+
+        val strength = gyro_count * 1000
 
         val torque = Vector3d(up).mul(-yRot * strength)
             .fma(xRot * strength, right)
             .fma(-roll * strength * 0.8, forward)
 
         val yawAxis = forward.cross(right, Vector3d())
-        // Damp any rotation the player isn't actively commanding on that axis.
+
+        // Damp rotation the player isn't controlling
         if (xRot == 0.0) torque.fma(-pitchRate * strength * 0.8, right)
         if (yRot == 0.0) torque.fma(yawRate * strength * 0.8, yawAxis)
         if (roll == 0.0) torque.fma(-rollRate * strength * 0.8, forward)

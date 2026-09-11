@@ -24,6 +24,12 @@ object ModItems {
             BlockItem(ModBlocks.THRUSTER.get(), Item.Properties())
         })
 
+    @JvmStatic
+    val GYRO_BLOCK_ITEM: RegistryObject<Item> =
+        ITEMS.register("gyro_block", Supplier {
+            BlockItem(ModBlocks.GYRO.get(), Item.Properties())
+        })
+
     fun register(context: FMLJavaModLoadingContext) {
         ITEMS.register(context.modEventBus)
     }

@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import org.valkyrienskies.mod.common.getLoadedShipManagingPos
 
-class ShortThruster(properties: Properties) : DirectionalBlock(properties) {
+class ShortThrusterBlock(properties: Properties) : DirectionalBlock(properties) {
     init {
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH))
     }
