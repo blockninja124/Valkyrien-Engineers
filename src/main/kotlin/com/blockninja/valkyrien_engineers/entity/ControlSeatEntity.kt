@@ -44,13 +44,18 @@ class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entity
         val sprint = this.controllingPassenger?.isSprinting == true
         val down = VSKeyBindings.shipDown.get().isDown
 
+        val rollLeft = opts.keyDrop.isDown
+        val rollRight = opts.keyInventory.isDown
+
         val impulse = Vector3f()
         impulse.z = if (forward == backward) 0.0f else if (forward) 1.0f else -1.0f
         impulse.x = if (left == right) 0.0f else if (left) 1.0f else -1.0f
         impulse.y = if (up == down) 0.0f else if (up) 1.0f else -1.0f
 
+        val roll = if (rollLeft == rollRight) 0.0f else if (rollLeft) -1.0f else 1.0f
+
         with(vsCore.simplePacketNetworking) {
-            ControlSeatInputPacket(impulse, sprint).sendToServer()
+            ControlSeatInputPacket(impulse, roll, sprint).sendToServer()
         }
     }
 

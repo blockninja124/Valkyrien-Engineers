@@ -23,6 +23,10 @@ class GyroControl: ShipPhysicsListener {
     @Volatile
     var yRot = 0.0
 
+    /** Roll command from Q/E. -1 = roll left, 1 = roll right, 0 = hold level. */
+    @Volatile
+    var roll = 0.0
+
     /**
      * The "forward direction" of the ship in model space.
      * E.g. what the xRot (pitch) and yRot (yaw) should be based around
@@ -65,12 +69,13 @@ class GyroControl: ShipPhysicsListener {
 
         val torque = Vector3d(up).mul(-yRot * strength)
             .fma(xRot * strength, right)
+            .fma(-roll * strength * 0.8, forward)
 
         val yawAxis = forward.cross(right, Vector3d())
         // Damp any rotation the player isn't actively commanding on that axis.
         if (xRot == 0.0) torque.fma(-pitchRate * strength * 0.8, right)
         if (yRot == 0.0) torque.fma(yawRate * strength * 0.8, yawAxis)
-        torque.fma(-rollRate * strength * 0.8, forward)
+        if (roll == 0.0) torque.fma(-rollRate * strength * 0.8, forward)
 
         physShip.applyModelTorque(torque)
     }

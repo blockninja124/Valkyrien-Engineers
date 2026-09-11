@@ -36,10 +36,10 @@ object ModPackets {
             val ship = seat.level().getLoadedShipManagingPos(seat.blockPosition()) as? LoadedServerShip
                 ?: return@registerServerHandler
 
-            val attachment = ShipControl.getOrCreate(ship)
+            ShipControl.getOrCreate(ship).input = Vector3d(driving.impulse)
 
-            attachment.input = Vector3d(driving.impulse)
-
+            // Roll is bundled with thruster input, but is actually for gyro control
+            GyroControl.getOrCreate(ship).roll = driving.roll.toDouble()
         }
 
         ControlSeatMousePacket::class.registerServerHandler { packet, iPlayer ->
