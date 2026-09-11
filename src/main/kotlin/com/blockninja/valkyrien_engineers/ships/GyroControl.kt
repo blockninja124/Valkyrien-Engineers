@@ -23,14 +23,20 @@ class GyroControl: ShipPhysicsListener {
     @Volatile
     var yRot = 0.0
 
+    /**
+     * The "forward direction" of the ship in model space.
+     * E.g. what the xRot (pitch) and yRot (yaw) should be based around
+     */
     @Volatile
     var forward_dir: Vector3dc = Vector3d()
+
     // TODO: available_gyros
     //@Volatile
     //var available_thrusters: MutableMap<Direction, MutableSet<Long>> = mutableMapOf()
 
     @OptIn(PhysTickOnly::class)
     override fun physTick(physShip: PhysShip, physLevel: PhysLevel) {
+        // angularVelocity is in worldspace, and is radians
         println(physShip.angularVelocity.toNiceString())
 
         val forward = Vector3d(forward_dir)
@@ -43,6 +49,7 @@ class GyroControl: ShipPhysicsListener {
         if (right.lengthSquared() < 1e-6) return
         right.normalize()
 
+        // The velocity of the ship in Model space axis
         val omega = physShip.worldToShip.transformDirection(Vector3d(physShip.angularVelocity))
         val pitchRate =  omega.dot(right)
         val yawRate   = -omega.dot(forward.cross(right, Vector3d()))
@@ -56,23 +63,14 @@ class GyroControl: ShipPhysicsListener {
         // Should change this later
         val strength = physShip.mass * 10
 
-        val yawAxis = forward.cross(right, Vector3d())
-
         val torque = Vector3d(up).mul(-yRot * strength)
             .fma(xRot * strength, right)
-
-        // Damp any rotation the player isn't actively commanding on that axis.
-        if (xRot == 0.0) torque.fma(-pitchRate * strength * DAMPING, right)
-        if (yRot == 0.0) torque.fma(yawRate * strength * DAMPING, yawAxis)
-        torque.fma(-rollRate * strength * DAMPING, forward)
 
         physShip.applyModelTorque(torque)
     }
 
 
     companion object {
-        /** Torque per unit of angular velocity (per unit mass) used to null out rotation. */
-        private const val DAMPING = 2.0
 
         @OptIn(GameTickOnly::class)
         fun getOrCreate(ship: LoadedServerShip): GyroControl {
