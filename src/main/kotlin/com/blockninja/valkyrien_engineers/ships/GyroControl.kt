@@ -62,7 +62,7 @@ class GyroControl: ShipPhysicsListener {
         //println(rollRate)
         //println("---")
 
-        val strength = gyro_count * 1000
+        val strength = gyro_count * 100000
 
         val torque = Vector3d(up).mul(-yRot * strength)
             .fma(xRot * strength, right)
