@@ -13,7 +13,7 @@ import org.valkyrienskies.core.api.world.PhysLevel
 import org.valkyrienskies.mod.common.util.toJOMLD
 
 @OptIn(VsBeta::class)
-class ShipControl: ShipPhysicsListener {
+class ThrusterControl: ShipPhysicsListener {
     @Volatile
     var input = Vector3d()
     @Volatile
@@ -125,10 +125,10 @@ class ShipControl: ShipPhysicsListener {
         const val THRUSTER_STRENGTH = 300000.0
 
         @OptIn(GameTickOnly::class)
-        fun getOrCreate(ship: LoadedServerShip): ShipControl {
-            var attach = ship.getAttachment(ShipControl::class.java)
+        fun getOrCreate(ship: LoadedServerShip): ThrusterControl {
+            var attach = ship.getAttachment(ThrusterControl::class.java)
             if (attach == null) {
-                attach = ShipControl()
+                attach = ThrusterControl()
                 ship.setAttachment(attach)
             }
             return attach

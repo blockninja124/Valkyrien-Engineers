@@ -1,12 +1,10 @@
 package com.blockninja.valkyrien_engineers.blocks
 
 import com.blockninja.valkyrien_engineers.ships.GyroControl
-import com.blockninja.valkyrien_engineers.ships.ShipControl
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
-import net.minecraft.world.level.block.DirectionalBlock.FACING
 import net.minecraft.world.level.block.state.BlockState
 import org.valkyrienskies.mod.common.getLoadedShipManagingPos
 
