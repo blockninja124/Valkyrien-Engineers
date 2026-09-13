@@ -1,6 +1,7 @@
 package com.blockninja.valkyrien_engineers.blocks
 
 import com.blockninja.valkyrien_engineers.ships.GyroControl
+import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.Level
@@ -12,7 +13,7 @@ class GyroBlock: Block(Properties.of()) {
     override fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState, movedByPiston: Boolean) {
         if (level !is ServerLevel) return
         val ship = level.getLoadedShipManagingPos(pos) ?: return
-        GyroControl.getOrCreate(ship).gyro_count += 1
+        MasterAttachment.getOrCreate(ship).gyroscopes.gyro_count += 1
     }
 
     override fun onRemove(
@@ -24,6 +25,6 @@ class GyroBlock: Block(Properties.of()) {
     ) {
         if (level !is ServerLevel) return
         val ship = level.getLoadedShipManagingPos(pos) ?: return
-        GyroControl.getOrCreate(ship).gyro_count -= 1
+        MasterAttachment.getOrCreate(ship).gyroscopes.gyro_count -= 1
     }
 }

@@ -13,20 +13,11 @@ import org.valkyrienskies.core.api.world.PhysLevel
 import org.valkyrienskies.mod.common.util.toJOMLD
 
 @OptIn(VsBeta::class)
-class ThrusterControl: ShipPhysicsListener {
+class ThrusterControl(master: MasterAttachment) : Controller(master) {
     @Volatile
     var input = Vector3d()
     @Volatile
     var available_thrusters: MutableMap<Direction, MutableSet<Long>> = mutableMapOf()
-
-    @Volatile
-    var dampeners = true
-
-    /**
-     * The "forward direction" of the ship in model space
-     */
-    @Volatile
-    var forward_dir: Vector3dc = Vector3d()
 
     @OptIn(PhysTickOnly::class)
     override fun physTick(physShip: PhysShip, physLevel: PhysLevel) {
@@ -37,7 +28,7 @@ class ThrusterControl: ShipPhysicsListener {
 
         val demand = Vector3d(modelInput)
 
-        if (dampeners) {
+        if (master.dampeners) {
             val dampDemand = dampingDemand(physShip, physLevel.aerodynamicUtils.getAtmosphereForDimension(physLevel.dimension).third)
             // Only dampen along model axes that we aren't sending inputs to
             if (modelInput.x == 0.0) demand.x = dampDemand.x
@@ -105,7 +96,7 @@ class ThrusterControl: ShipPhysicsListener {
     }
 
     private fun toModelSpace(input: Vector3dc): Vector3d? {
-        val forward = Vector3d(forward_dir)
+        val forward = Vector3d(master.forward_dir.negate(Vector3d()))
         if (forward.lengthSquared() < 1e-6) return null
         forward.normalize()
 
@@ -123,15 +114,5 @@ class ThrusterControl: ShipPhysicsListener {
     companion object {
         // TODO: Make config?
         const val THRUSTER_STRENGTH = 300000.0
-
-        @OptIn(GameTickOnly::class)
-        fun getOrCreate(ship: LoadedServerShip): ThrusterControl {
-            var attach = ship.getAttachment(ThrusterControl::class.java)
-            if (attach == null) {
-                attach = ThrusterControl()
-                ship.setAttachment(attach)
-            }
-            return attach
-        }
     }
 }

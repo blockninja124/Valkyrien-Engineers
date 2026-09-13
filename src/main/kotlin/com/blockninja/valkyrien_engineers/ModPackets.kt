@@ -4,6 +4,7 @@ import com.blockninja.valkyrien_engineers.entity.ControlSeatEntity
 import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket
 import com.blockninja.valkyrien_engineers.packets.ControlSeatMousePacket
 import com.blockninja.valkyrien_engineers.ships.GyroControl
+import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import com.blockninja.valkyrien_engineers.ships.ThrusterControl
 import net.minecraft.server.level.ServerPlayer
 import org.joml.Vector3d
@@ -28,10 +29,10 @@ object ModPackets {
             val ship = seat.level().getLoadedShipManagingPos(seat.blockPosition()) as? LoadedServerShip
                 ?: return@registerServerHandler
 
-            ThrusterControl.getOrCreate(ship).input = Vector3d(driving.impulse)
+            MasterAttachment.getOrCreate(ship).thrusters.input = Vector3d(driving.impulse)
 
             // Roll is bundled with thruster input, but is actually for gyro control
-            GyroControl.getOrCreate(ship).roll = driving.roll.toDouble()
+            MasterAttachment.getOrCreate(ship).gyroscopes.roll = driving.roll.toDouble()
         }
 
         ControlSeatMousePacket::class.registerServerHandler { packet, iPlayer ->
@@ -42,7 +43,7 @@ object ModPackets {
             val ship = seat.level().getLoadedShipManagingPos(seat.blockPosition()) as? LoadedServerShip
                 ?: return@registerServerHandler
 
-            val attachment = GyroControl.getOrCreate(ship)
+            val attachment = MasterAttachment.getOrCreate(ship).gyroscopes
             attachment.xRot = packet.xRot
             attachment.yRot = packet.yRot
 

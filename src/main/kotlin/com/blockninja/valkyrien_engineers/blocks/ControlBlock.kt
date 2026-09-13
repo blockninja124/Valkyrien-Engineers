@@ -2,6 +2,7 @@ package com.blockninja.valkyrien_engineers.blocks
 
 import com.blockninja.valkyrien_engineers.ModEntities
 import com.blockninja.valkyrien_engineers.ships.GyroControl
+import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import com.blockninja.valkyrien_engineers.ships.ThrusterControl
 import net.minecraft.commands.arguments.EntityAnchorArgument
 import net.minecraft.core.BlockPos
@@ -38,8 +39,7 @@ class ControlBlock(): HorizontalDirectionalBlock(
     override fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState, movedByPiston: Boolean) {
         if (level !is ServerLevel) return
         val ship = level.getLoadedShipManagingPos(pos) ?: return
-        GyroControl.getOrCreate(ship).forward_dir = state.getValue(FACING).normal.toJOMLD()
-        ThrusterControl.getOrCreate(ship).forward_dir = state.getValue(FACING).opposite.normal.toJOMLD()
+        MasterAttachment.getOrCreate(ship).forward_dir = state.getValue(FACING).normal.toJOMLD()
     }
 
     override fun onRemove(

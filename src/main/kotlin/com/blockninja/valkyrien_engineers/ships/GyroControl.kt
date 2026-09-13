@@ -1,25 +1,14 @@
 package com.blockninja.valkyrien_engineers.ships
 
-import net.minecraft.core.BlockPos
-import net.minecraft.core.Direction
 import org.joml.Vector3d
 import org.joml.Vector3dc
 import org.valkyrienskies.core.api.VsBeta
-import org.valkyrienskies.core.api.ships.LoadedServerShip
 import org.valkyrienskies.core.api.ships.PhysShip
-import org.valkyrienskies.core.api.ships.ShipPhysicsListener
-import org.valkyrienskies.core.api.util.GameTickOnly
 import org.valkyrienskies.core.api.util.PhysTickOnly
 import org.valkyrienskies.core.api.world.PhysLevel
-import org.valkyrienskies.core.impl.shadow.yR
-import org.valkyrienskies.mod.common.command.toNiceString
-import org.valkyrienskies.mod.common.util.toJOML
-import org.valkyrienskies.mod.common.util.toJOMLD
 
 @OptIn(VsBeta::class)
-class GyroControl: ShipPhysicsListener {
-    @Volatile
-    var dampeners = true
+class GyroControl(master: MasterAttachment) : Controller(master) {
 
     @Volatile
     var xRot = 0.0
@@ -32,19 +21,12 @@ class GyroControl: ShipPhysicsListener {
     @Volatile
     var gyro_count = 0
 
-    /**
-     * The "forward direction" of the ship in model space.
-     * E.g. what the xRot (pitch) and yRot (yaw) should be based around
-     */
-    @Volatile
-    var forward_dir: Vector3dc = Vector3d()
-
     @OptIn(PhysTickOnly::class)
     override fun physTick(physShip: PhysShip, physLevel: PhysLevel) {
         // angularVelocity is in worldspace, and is radians
         //println(physShip.angularVelocity.toNiceString())
 
-        val forward = Vector3d(forward_dir)
+        val forward = Vector3d(master.forward_dir)
         if (forward.lengthSquared() < 1e-6) return
         forward.normalize()
 
@@ -82,7 +64,7 @@ class GyroControl: ShipPhysicsListener {
     }
 
 
-    companion object {
+    /*companion object {
 
         @OptIn(GameTickOnly::class)
         fun getOrCreate(ship: LoadedServerShip): GyroControl {
@@ -93,5 +75,5 @@ class GyroControl: ShipPhysicsListener {
             }
             return attach
         }
-    }
+    }*/
 }

@@ -9,6 +9,7 @@ import com.blockninja.valkyrien_engineers.client.ModKeyBindings
 import com.blockninja.valkyrien_engineers.client.ValkyrienEngineersClient
 import com.blockninja.valkyrien_engineers.ValkyrienEngineers.Companion.MOD_ID
 import com.blockninja.valkyrien_engineers.ships.GyroControl
+import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import com.blockninja.valkyrien_engineers.ships.ThrusterControl
 import org.valkyrienskies.core.api.VsBeta
 
@@ -31,8 +32,7 @@ class ValkyrienEngineers {
         ModPackets.register()
         ModPackets.registerHandlers()
 
-        vsApi.registerAttachment(ThrusterControl::class.java)
-        vsApi.registerAttachment(GyroControl::class.java)
+        vsApi.registerAttachment(MasterAttachment::class.java)
 
         ModBlocks.register(context)
         ModItems.register(context)
