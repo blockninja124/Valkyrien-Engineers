@@ -3,9 +3,7 @@ package com.blockninja.valkyrien_engineers
 import com.blockninja.valkyrien_engineers.entity.ControlSeatEntity
 import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket
 import com.blockninja.valkyrien_engineers.packets.ControlSeatMousePacket
-import com.blockninja.valkyrien_engineers.ships.GyroControl
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
-import com.blockninja.valkyrien_engineers.ships.ThrusterControl
 import net.minecraft.server.level.ServerPlayer
 import org.joml.Vector3d
 import org.valkyrienskies.core.api.ships.LoadedServerShip

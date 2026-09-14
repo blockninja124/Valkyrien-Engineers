@@ -1,9 +1,7 @@
 package com.blockninja.valkyrien_engineers.blocks
 
 import com.blockninja.valkyrien_engineers.ModEntities
-import com.blockninja.valkyrien_engineers.ships.GyroControl
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
-import com.blockninja.valkyrien_engineers.ships.ThrusterControl
 import net.minecraft.commands.arguments.EntityAnchorArgument
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction

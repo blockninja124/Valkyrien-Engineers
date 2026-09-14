@@ -66,6 +66,15 @@ mixin {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
+    // Should always be the last maven
+    maven {
+        name = "Valkyrien Skies Internal"
+        url = 'https://maven.valkyrienskies.org'
+        content {
+            includeGroupAndSubgroups("org.valkyrienskies")
+        }
+    }
+
     //Add any repositories to fetch dependencies from here.
     //Most dependencies are mirrored to the VS Maven, so by default only it is included alongside mavenLocal and KFF.
     mavenLocal()
@@ -80,11 +89,7 @@ repositories {
         content { includeGroup "thedarkcolour" }
     }
 
-    // Should always be the last maven
-    maven {
-        name = "Valkyrien Skies Internal"
-        url = 'https://maven.valkyrienskies.org'
-    }
+
 }
 
 

@@ -1,6 +1,5 @@
 package com.blockninja.valkyrien_engineers.blocks
 
-import com.blockninja.valkyrien_engineers.ships.GyroControl
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerLevel

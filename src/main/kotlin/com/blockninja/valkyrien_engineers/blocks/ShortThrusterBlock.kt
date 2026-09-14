@@ -1,7 +1,6 @@
 package com.blockninja.valkyrien_engineers.blocks
 
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
-import com.blockninja.valkyrien_engineers.ships.ThrusterControl
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel

@@ -1,30 +1,29 @@
-package com.blockninja.valkyrien_engineers.ships
+package com.blockninja.valkyrien_engineers.ships.modules
 
+import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.core.Direction
 import org.joml.Vector3d
 import org.joml.Vector3dc
 import org.valkyrienskies.core.api.VsBeta
-import org.valkyrienskies.core.api.ships.LoadedServerShip
 import org.valkyrienskies.core.api.ships.PhysShip
-import org.valkyrienskies.core.api.ships.ShipPhysicsListener
-import org.valkyrienskies.core.api.util.GameTickOnly
 import org.valkyrienskies.core.api.util.PhysTickOnly
 import org.valkyrienskies.core.api.world.PhysLevel
 import org.valkyrienskies.mod.common.util.toJOMLD
 
 @OptIn(VsBeta::class)
-class ThrusterControl(master: MasterAttachment) : Controller(master) {
+class ThrusterModule() : Module() {
+
     @Volatile
     var input = Vector3d()
     @Volatile
     var available_thrusters: MutableMap<Direction, MutableSet<Long>> = mutableMapOf()
 
     @OptIn(PhysTickOnly::class)
-    override fun physTick(physShip: PhysShip, physLevel: PhysLevel) {
+    override fun physTick(master: MasterAttachment, physShip: PhysShip, physLevel: PhysLevel) {
         val input = this.input
 
         // (x = left, y = up, z = forward) -> model space, using forward_dir
-        val modelInput = toModelSpace(input) ?: Vector3d()
+        val modelInput = toModelSpace(master, input) ?: Vector3d()
 
         val demand = Vector3d(modelInput)
 
@@ -95,7 +94,7 @@ class ThrusterControl(master: MasterAttachment) : Controller(master) {
         }
     }
 
-    private fun toModelSpace(input: Vector3dc): Vector3d? {
+    private fun toModelSpace(master: MasterAttachment, input: Vector3dc): Vector3d? {
         val forward = Vector3d(master.forward_dir.negate(Vector3d()))
         if (forward.lengthSquared() < 1e-6) return null
         forward.normalize()

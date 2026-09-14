@@ -1,14 +1,15 @@
-package com.blockninja.valkyrien_engineers.ships
+package com.blockninja.valkyrien_engineers.ships.modules
 
+import com.blockninja.valkyrien_engineers.ships.MasterAttachment
+import com.blockninja.valkyrien_engineers.ships.modules.Module
 import org.joml.Vector3d
-import org.joml.Vector3dc
 import org.valkyrienskies.core.api.VsBeta
 import org.valkyrienskies.core.api.ships.PhysShip
 import org.valkyrienskies.core.api.util.PhysTickOnly
 import org.valkyrienskies.core.api.world.PhysLevel
 
 @OptIn(VsBeta::class)
-class GyroControl(master: MasterAttachment) : Controller(master) {
+class GyroModule() : Module() {
 
     @Volatile
     var xRot = 0.0
@@ -22,7 +23,7 @@ class GyroControl(master: MasterAttachment) : Controller(master) {
     var gyro_count = 0
 
     @OptIn(PhysTickOnly::class)
-    override fun physTick(physShip: PhysShip, physLevel: PhysLevel) {
+    override fun physTick(master: MasterAttachment, physShip: PhysShip, physLevel: PhysLevel) {
         // angularVelocity is in worldspace, and is radians
         //println(physShip.angularVelocity.toNiceString())
 

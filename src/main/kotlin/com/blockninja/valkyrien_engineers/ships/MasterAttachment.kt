@@ -1,5 +1,7 @@
 package com.blockninja.valkyrien_engineers.ships
 
+import com.blockninja.valkyrien_engineers.ships.modules.GyroModule
+import com.blockninja.valkyrien_engineers.ships.modules.ThrusterModule
 import org.joml.Vector3d
 import org.joml.Vector3dc
 import org.valkyrienskies.core.api.ships.LoadedServerShip
@@ -9,8 +11,8 @@ import org.valkyrienskies.core.api.util.GameTickOnly
 import org.valkyrienskies.core.api.world.PhysLevel
 
 class MasterAttachment: ShipPhysicsListener {
-    val gyroscopes = GyroControl(this)
-    val thrusters = ThrusterControl(this)
+    val gyroscopes = GyroModule()
+    val thrusters = ThrusterModule()
 
     /**
      * The "forward direction" of the ship in model space
@@ -25,8 +27,8 @@ class MasterAttachment: ShipPhysicsListener {
         physShip: PhysShip,
         physLevel: PhysLevel
     ) {
-        gyroscopes.physTick(physShip, physLevel)
-        thrusters.physTick(physShip, physLevel)
+        gyroscopes.physTick(this, physShip, physLevel)
+        thrusters.physTick(this, physShip, physLevel)
     }
 
     companion object {
