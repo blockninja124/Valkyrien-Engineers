@@ -3,8 +3,9 @@
   "key.categories.valkyrien_engineers": "Valkyrien Engineers",
   "key.valkyrien_engineers.roll_left": "Roll Left",
   "key.valkyrien_engineers.roll_right": "Roll Right",
-  "block.valkyrien_engineers.control_block": "Control Seat",
+  "block.valkyrien_engineers.control_seat": "Control Seat",
   "block.valkyrien_engineers.thruster": "Thruster",
   "block.valkyrien_engineers.gyro": "Gyroscope",
+  "block.valkyrien_engineers.battery": "Battery",
   "block.valkyrien_engineers.control_panel": "Control Panel"
 }
