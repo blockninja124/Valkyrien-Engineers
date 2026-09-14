@@ -19,20 +19,23 @@ object ModBlocks {
 
     @JvmStatic
     val CONTROL_BLOCK: RegistryObject<Block> =
-        registerBlock("control_block", Supplier {
-            ControlBlock()
+        registerBlock("control_seat", Supplier {
+            ControlSeat()
         })
 
     @JvmStatic
     val THRUSTER: RegistryObject<Block> =
         registerBlock("thruster", Supplier {
-            ShortThrusterBlock(Properties.of())
+            ShortThruster(Properties.of())
         })
 
     @JvmStatic
     val GYRO: RegistryObject<Block> =
         registerBlock("gyro", Supplier {
             GyroBlock()
+        registerBlock("gyroscope", Supplier {
+            Gyroscope()
+        })
         })
 
     private fun <T : Block> registerBlock(name: String, block: Supplier<T>): RegistryObject<T> {

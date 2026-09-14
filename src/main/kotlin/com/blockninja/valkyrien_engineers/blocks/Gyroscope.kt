@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
 import org.valkyrienskies.mod.common.getLoadedShipManagingPos
 
-class GyroBlock: Block(Properties.of()) {
+class Gyroscope: Block(Properties.of()) {
     override fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState, movedByPiston: Boolean) {
         if (level !is ServerLevel) return
         val ship = level.getLoadedShipManagingPos(pos) ?: return

@@ -26,7 +26,7 @@ import org.valkyrienskies.mod.common.util.toDoubles
 import org.valkyrienskies.mod.common.util.toJOMLD
 import org.valkyrienskies.mod.common.util.toMinecraft
 
-class ControlBlock(): HorizontalDirectionalBlock(
+class ControlSeat(): HorizontalDirectionalBlock(
         Properties.of().strength(1.0f, 120.0f).sound(SoundType.WOOL)
     ) {
 
