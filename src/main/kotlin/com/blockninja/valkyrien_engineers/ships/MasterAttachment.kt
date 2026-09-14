@@ -1,18 +1,23 @@
 package com.blockninja.valkyrien_engineers.ships
 
+import com.blockninja.valkyrien_engineers.ships.modules.BatteryModule
 import com.blockninja.valkyrien_engineers.ships.modules.GyroModule
 import com.blockninja.valkyrien_engineers.ships.modules.ThrusterModule
 import org.joml.Vector3d
 import org.joml.Vector3dc
+import org.valkyrienskies.core.api.VsBeta
 import org.valkyrienskies.core.api.ships.LoadedServerShip
 import org.valkyrienskies.core.api.ships.PhysShip
 import org.valkyrienskies.core.api.ships.ShipPhysicsListener
 import org.valkyrienskies.core.api.util.GameTickOnly
+import org.valkyrienskies.core.api.util.PhysTickOnly
 import org.valkyrienskies.core.api.world.PhysLevel
 
+@OptIn(VsBeta::class)
 class MasterAttachment: ShipPhysicsListener {
     val gyroscopes = GyroModule()
     val thrusters = ThrusterModule()
+    val batteries = BatteryModule()
 
     /**
      * The "forward direction" of the ship in model space
@@ -23,12 +28,14 @@ class MasterAttachment: ShipPhysicsListener {
     @Volatile
     var dampeners = true
 
+    @OptIn(PhysTickOnly::class)
     override fun physTick(
         physShip: PhysShip,
         physLevel: PhysLevel
     ) {
         gyroscopes.physTick(this, physShip, physLevel)
         thrusters.physTick(this, physShip, physLevel)
+        batteries.physTick(this, physShip, physLevel)
     }
 
     companion object {

@@ -1,0 +1,29 @@
+package com.blockninja.valkyrien_engineers.blocks
+
+import com.blockninja.valkyrien_engineers.ships.MasterAttachment
+import net.minecraft.core.BlockPos
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.BlockState
+import org.valkyrienskies.mod.common.getLoadedShipManagingPos
+
+class Battery: Block(Properties.of()) {
+    override fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState, movedByPiston: Boolean) {
+        if (level !is ServerLevel) return
+        val ship = level.getLoadedShipManagingPos(pos) ?: return
+        MasterAttachment.getOrCreate(ship)
+    }
+
+    override fun onRemove(
+        state: BlockState,
+        level: Level,
+        pos: BlockPos,
+        newState: BlockState,
+        movedByPiston: Boolean
+    ) {
+        if (level !is ServerLevel) return
+        val ship = level.getLoadedShipManagingPos(pos) ?: return
+        MasterAttachment.getOrCreate(ship)
+    }
+}
