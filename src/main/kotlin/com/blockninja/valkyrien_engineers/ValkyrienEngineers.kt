@@ -35,6 +35,7 @@ class ValkyrienEngineers {
         ModBlocks.register(context)
         ModItems.register(context)
         ModEntities.register(context)
+        ModTabs.register(context)
     }
 
     companion object {

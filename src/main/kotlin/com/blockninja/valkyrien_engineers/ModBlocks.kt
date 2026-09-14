@@ -4,6 +4,8 @@ import com.blockninja.valkyrien_engineers.ValkyrienEngineers.Companion.MOD_ID
 import com.blockninja.valkyrien_engineers.blocks.ControlBlock
 import com.blockninja.valkyrien_engineers.blocks.GyroBlock
 import com.blockninja.valkyrien_engineers.blocks.ShortThrusterBlock
+import net.minecraft.world.item.BlockItem
+import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext
@@ -17,21 +19,31 @@ object ModBlocks {
 
     @JvmStatic
     val CONTROL_BLOCK: RegistryObject<Block> =
-        BLOCKS.register("control_block", Supplier {
+        registerBlock("control_block", Supplier {
             ControlBlock()
         })
 
     @JvmStatic
     val THRUSTER: RegistryObject<Block> =
-        BLOCKS.register("thruster", Supplier {
+        registerBlock("thruster", Supplier {
             ShortThrusterBlock(Properties.of())
         })
 
     @JvmStatic
     val GYRO: RegistryObject<Block> =
-        BLOCKS.register("gyro", Supplier {
+        registerBlock("gyro", Supplier {
             GyroBlock()
         })
+
+    private fun <T : Block> registerBlock(name: String, block: Supplier<T>): RegistryObject<T> {
+        val toReturn = BLOCKS.register(name, block)
+        registerBlockItem(name, toReturn)
+        return toReturn
+    }
+
+    private fun <T : Block> registerBlockItem(name: String, block: RegistryObject<T>): RegistryObject<Item> {
+        return ModItems.ITEMS.register(name, { BlockItem(block.get(), Item.Properties()) })
+    }
 
     fun register(context: FMLJavaModLoadingContext) {
         BLOCKS.register(context.modEventBus)
