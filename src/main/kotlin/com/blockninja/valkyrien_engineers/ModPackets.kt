@@ -1,9 +1,12 @@
 package com.blockninja.valkyrien_engineers
 
+import com.blockninja.valkyrien_engineers.client.screen.ControlPanelScreen
 import com.blockninja.valkyrien_engineers.entity.ControlSeatEntity
 import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket
 import com.blockninja.valkyrien_engineers.packets.ControlSeatMousePacket
+import com.blockninja.valkyrien_engineers.packets.OpenControlPanelPacket
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
+import net.minecraft.client.Minecraft
 import net.minecraft.server.level.ServerPlayer
 import org.joml.Vector3d
 import org.valkyrienskies.core.api.ships.LoadedServerShip
@@ -16,6 +19,7 @@ object ModPackets {
     fun register() = with(vsCore.simplePacketNetworking) {
         ControlSeatInputPacket::class.register()
         ControlSeatMousePacket::class.register()
+        OpenControlPanelPacket::class.register()
     }
 
     fun registerHandlers() = with(vsCore.simplePacketNetworking) {
@@ -47,6 +51,13 @@ object ModPackets {
 
             //attachment.input = Vector3d(driving.impulse)
 
+        }
+
+        OpenControlPanelPacket::class.registerClientHandler { packet ->
+            // Handlers run on the network thread; screens must be opened on the client thread
+            Minecraft.getInstance().execute {
+                Minecraft.getInstance().setScreen(ControlPanelScreen(packet.gyros))
+            }
         }
     }
 }

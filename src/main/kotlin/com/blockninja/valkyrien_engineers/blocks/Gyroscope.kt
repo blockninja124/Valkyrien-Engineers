@@ -13,6 +13,7 @@ class Gyroscope: Block(Properties.of()) {
         if (level !is ServerLevel) return
         val ship = level.getLoadedShipManagingPos(pos) ?: return
         MasterAttachment.getOrCreate(ship).gyroscopes.gyro_count += 1
+        MasterAttachment.getOrCreate(ship).gyroscopes.gyros.add(pos.asLong())
     }
 
     override fun onRemove(
@@ -25,5 +26,6 @@ class Gyroscope: Block(Properties.of()) {
         if (level !is ServerLevel) return
         val ship = level.getLoadedShipManagingPos(pos) ?: return
         MasterAttachment.getOrCreate(ship).gyroscopes.gyro_count -= 1
+        MasterAttachment.getOrCreate(ship).gyroscopes.gyros.remove(pos.asLong())
     }
 }

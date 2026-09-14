@@ -58,15 +58,12 @@ class ControlSeat(): HorizontalDirectionalBlock(
     override fun getStateForPlacement(context: BlockPlaceContext): BlockState =
         defaultBlockState().setValue(FACING, context.horizontalDirection.opposite)
 
-    @Deprecated("Deprecated in Java")
     override fun rotate(state: BlockState, rotation: Rotation): BlockState =
         state.setValue(FACING, rotation.rotate(state.getValue(FACING)))
 
-    @Deprecated("Deprecated in Java")
     override fun mirror(state: BlockState, mirror: Mirror): BlockState =
         state.rotate(mirror.getRotation(state.getValue(FACING)))
 
-    @Deprecated("Deprecated in Java")
     override fun use(
         state: BlockState,
         level: Level,

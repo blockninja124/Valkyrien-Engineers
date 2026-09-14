@@ -22,6 +22,9 @@ class GyroModule() : Module() {
     @Volatile
     var gyro_count = 0
 
+    @Volatile
+    var gyros: MutableSet<Long> = mutableSetOf()
+
     @OptIn(PhysTickOnly::class)
     override fun physTick(master: MasterAttachment, physShip: PhysShip, physLevel: PhysLevel) {
         // angularVelocity is in worldspace, and is radians

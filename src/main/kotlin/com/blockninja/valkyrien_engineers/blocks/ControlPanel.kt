@@ -1,5 +1,7 @@
 package com.blockninja.valkyrien_engineers.blocks
 
+import com.blockninja.valkyrien_engineers.packets.OpenControlPanelPacket
+import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.core.Direction
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock
@@ -11,8 +13,19 @@ import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.AttachFace
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.core.BlockPos
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResult
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.level.Level
+import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
+import net.minecraftforge.api.distmarker.Dist
+import net.minecraftforge.fml.DistExecutor
+import org.valkyrienskies.mod.common.getLoadedShipManagingPos
+import org.valkyrienskies.mod.common.playerWrapper
+import org.valkyrienskies.mod.common.vsCore
 
 class ControlPanel() : FaceAttachedHorizontalDirectionalBlock(
     Properties.of().strength(1.0f, 120.0f).sound(SoundType.METAL).noCollission()
@@ -50,6 +63,27 @@ class ControlPanel() : FaceAttachedHorizontalDirectionalBlock(
             Direction.WEST -> WALL_WEST
             else -> WALL_EAST
         }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun use(
+        state: BlockState,
+        level: Level,
+        pos: BlockPos,
+        player: Player,
+        hand: InteractionHand,
+        blockHitResult: BlockHitResult
+    ): InteractionResult {
+        if (level !is ServerLevel) return InteractionResult.SUCCESS
+        val ship = level.getLoadedShipManagingPos(pos) ?: return InteractionResult.FAIL
+
+
+        with (vsCore.simplePacketNetworking) {
+            OpenControlPanelPacket(MasterAttachment.getOrCreate(ship).gyroscopes.gyros.toList()).sendToClient(player.playerWrapper)
+
+        }
+
+        return InteractionResult.SUCCESS
     }
 
     override fun rotate(state: BlockState, rotation: Rotation): BlockState =
