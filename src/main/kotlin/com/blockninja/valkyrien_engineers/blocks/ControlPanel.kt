@@ -9,9 +9,13 @@ import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.AttachFace
+import net.minecraft.world.level.BlockGetter
+import net.minecraft.core.BlockPos
+import net.minecraft.world.phys.shapes.CollisionContext
+import net.minecraft.world.phys.shapes.VoxelShape
 
 class ControlPanel() : FaceAttachedHorizontalDirectionalBlock(
-    Properties.of().strength(1.0f, 120.0f).sound(SoundType.METAL)
+    Properties.of().strength(1.0f, 120.0f).sound(SoundType.METAL).noCollission()
 ) {
 
     init {
@@ -26,11 +30,42 @@ class ControlPanel() : FaceAttachedHorizontalDirectionalBlock(
         builder.add(FACE, FACING)
     }
 
-    @Deprecated("Deprecated in Java")
+    override fun getShape(
+        state: BlockState,
+        level: BlockGetter,
+        pos: BlockPos,
+        context: CollisionContext
+    ): VoxelShape = when (state.getValue(FACE)) {
+        AttachFace.FLOOR -> when (state.getValue(FACING).axis) {
+            Direction.Axis.X -> FLOOR_X
+            else -> FLOOR_Z
+        }
+        AttachFace.CEILING -> when (state.getValue(FACING).axis) {
+            Direction.Axis.X -> CEILING_X
+            else -> CEILING_Z
+        }
+        else -> when (state.getValue(FACING)) {
+            Direction.NORTH -> WALL_NORTH
+            Direction.SOUTH -> WALL_SOUTH
+            Direction.WEST -> WALL_WEST
+            else -> WALL_EAST
+        }
+    }
+
     override fun rotate(state: BlockState, rotation: Rotation): BlockState =
         state.setValue(FACING, rotation.rotate(state.getValue(FACING)))
 
-    @Deprecated("Deprecated in Java")
     override fun mirror(state: BlockState, mirror: Mirror): BlockState =
         state.rotate(mirror.getRotation(state.getValue(FACING)))
+
+    companion object {
+        private val CEILING_X: VoxelShape = box(6.0, 14.0, 5.0, 10.0, 16.0, 11.0)
+        private val CEILING_Z: VoxelShape = box(5.0, 14.0, 6.0, 11.0, 16.0, 10.0)
+        private val FLOOR_X: VoxelShape = box(6.0, 0.0, 5.0, 10.0, 2.0, 11.0)
+        private val FLOOR_Z: VoxelShape = box(5.0, 0.0, 6.0, 11.0, 2.0, 10.0)
+        private val WALL_NORTH: VoxelShape = box(5.0, 6.0, 14.0, 11.0, 10.0, 16.0)
+        private val WALL_SOUTH: VoxelShape = box(5.0, 6.0, 0.0, 11.0, 10.0, 2.0)
+        private val WALL_WEST: VoxelShape = box(14.0, 6.0, 5.0, 16.0, 10.0, 11.0)
+        private val WALL_EAST: VoxelShape = box(0.0, 6.0, 5.0, 2.0, 10.0, 11.0)
+    }
 }
