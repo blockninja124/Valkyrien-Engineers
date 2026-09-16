@@ -1,5 +1,6 @@
 package com.blockninja.valkyrien_engineers.ships
 
+import com.blockninja.valkyrien_engineers.client.screen.ControlBlockData
 import com.blockninja.valkyrien_engineers.ships.modules.BatteryModule
 import com.blockninja.valkyrien_engineers.ships.modules.GyroModule
 import com.blockninja.valkyrien_engineers.ships.modules.ThrusterModule
@@ -36,6 +37,21 @@ class MasterAttachment: ShipPhysicsListener {
         gyroscopes.physTick(this, physShip, physLevel)
         thrusters.physTick(this, physShip, physLevel)
         batteries.physTick(this, physShip, physLevel)
+    }
+
+    fun getControlBlocks(): Map<Long, ControlBlockData> {
+        val map = mutableMapOf<Long, ControlBlockData>()
+        gyroscopes.gyros.forEach { l ->
+            map[l] = ControlBlockData("valkyrien_engineers:gyroscope", "Gyroscope")
+        }
+
+        thrusters.available_thrusters.forEach { (key, value) ->
+            value.forEach { l ->
+                map[l] = ControlBlockData("valkyrien_engineers:thruster", "Thruster [$key]")
+            }
+        }
+
+        return map
     }
 
     companion object {

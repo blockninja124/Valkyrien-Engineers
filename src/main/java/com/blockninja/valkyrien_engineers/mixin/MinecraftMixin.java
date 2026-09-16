@@ -2,12 +2,18 @@ package com.blockninja.valkyrien_engineers.mixin;
 
 import com.blockninja.valkyrien_engineers.client.ModKeyBindings;
 import com.blockninja.valkyrien_engineers.entity.ControlSeatEntity;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -64,6 +70,7 @@ public class MinecraftMixin {
             }
             return false;
         }
+
         return keyMapping.consumeClick();
     }
 

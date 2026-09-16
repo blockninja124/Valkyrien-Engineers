@@ -79,7 +79,8 @@ class ControlPanel() : FaceAttachedHorizontalDirectionalBlock(
 
 
         with (vsCore.simplePacketNetworking) {
-            OpenControlPanelPacket(MasterAttachment.getOrCreate(ship).gyroscopes.gyros.toList()).sendToClient(player.playerWrapper)
+
+            OpenControlPanelPacket(MasterAttachment.getOrCreate(ship).getControlBlocks()).sendToClient(player.playerWrapper)
 
         }
 

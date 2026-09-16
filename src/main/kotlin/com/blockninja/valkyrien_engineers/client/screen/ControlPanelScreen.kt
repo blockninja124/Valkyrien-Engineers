@@ -1,6 +1,8 @@
 package com.blockninja.valkyrien_engineers.client.screen
 
+import com.blockninja.valkyrien_engineers.ModBlocks
 import com.blockninja.valkyrien_engineers.ValkyrienEngineers.Companion.MOD_ID
+import com.blockninja.valkyrien_engineers.client.screen.component.UIItem
 import gg.essential.elementa.ElementaVersion
 import gg.essential.elementa.WindowScreen
 import gg.essential.elementa.components.ScrollComponent
@@ -8,6 +10,7 @@ import gg.essential.elementa.components.UIBlock
 import gg.essential.elementa.components.UIContainer
 import gg.essential.elementa.components.UIText
 import gg.essential.elementa.components.inspector.Inspector
+import gg.essential.elementa.constraints.AspectConstraint
 import gg.essential.elementa.constraints.CenterConstraint
 import gg.essential.elementa.constraints.ChildBasedMaxSizeConstraint
 import gg.essential.elementa.constraints.ChildBasedSizeConstraint
@@ -23,20 +26,27 @@ import gg.essential.elementa.effects.OutlineEffect
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument
+import net.minecraft.commands.arguments.coordinates.Vec3Argument
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraftforge.client.event.ScreenEvent
 import net.minecraftforge.eventbus.api.SubscribeEvent
 import net.minecraftforge.registries.ForgeRegistries
 import org.lwjgl.glfw.GLFW
 import java.awt.Color
 
-class ControlPanelScreen(val gyros: List<Long>) :
+data class ControlBlockData(val id: String, val name: String)
+
+class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
     WindowScreen(ElementaVersion.V11, drawDefaultBackground = false), CloseMeScreen {
 
+    val addedBlocks: MutableMap<UIContainer, BlockPos> = mutableMapOf()
 
     val mainWindow = UIBlock(Color(33, 42, 49, 200)).constrain {
         x = CenterConstraint()
@@ -53,10 +63,10 @@ class ControlPanelScreen(val gyros: List<Long>) :
     } childOf mainWindow effect OutlineEffect(Color.BLUE, 2f)
 
     val scrollContainer = ScrollComponent().constrain {
-        x = 1.percent()
-        y = 1.percent()
-        width = 97.percent() - 2.percent()
-        height = 100.percent() - 2.percent()
+        x = 2.percent()
+        y = 2.percent()
+        width = 95.percent() - 3.percent()
+        height = 100.percent() - 3.percent()
     } childOf scrollBlock
 
     val inspec = Inspector(window).constrain {
@@ -65,26 +75,14 @@ class ControlPanelScreen(val gyros: List<Long>) :
     } childOf window
 
     init {
-        repeat(15) {
-            UIBlock(Color.RED).constrain {
-                y = SiblingConstraint(padding = 2f)
-                width = 100.percent()
-                height = 25.pixels()
-            } childOf scrollContainer
+        blocks.forEach { (l, d) ->
+            addBlock(BlockPos.of(l), stackOf(ResourceLocation.parse(d.id)), d.name)
         }
-
-        UIText("This is my non-wrapping text").constrain {
-            x = 2.pixels()
-            y = SiblingConstraint() + 5.pixels()
-
-            // I have no need to set a width/height, UIText sets those to the
-            // inherent width/height of the passed string.
-        } childOf scrollContainer
 
         val thing = UIBlock(Color(255, 0, 0)).constrain {
             x = 0f.pixels(true)
             y = 0f.pixels()
-            width = 2.percent()
+            width = 4.percent()
             height = 100.percent()
         } childOf scrollBlock
 
@@ -98,6 +96,27 @@ class ControlPanelScreen(val gyros: List<Long>) :
         scrollContainer.setScrollBarComponent(grip, true, false)
     }
 
+    private fun addBlock(position: BlockPos, stack: ItemStack, name: String) {
+        val container = UIContainer().constrain {
+            y = SiblingConstraint(padding = 2f)
+            width = 100.percent()
+            height = 25.pixels()
+        } childOf scrollContainer
+
+        addedBlocks[container] = position
+
+        UIItem(stack).constrain {
+            x = 0.pixels()
+            y = CenterConstraint()
+            height = 70.percent()
+            width = AspectConstraint()
+        } childOf container
+
+        UIText(name).constrain {
+            x = SiblingConstraint() + 2.percent()
+            y = CenterConstraint()
+        } childOf container
+    }
 
     override fun isPauseScreen(): Boolean {
         return false
