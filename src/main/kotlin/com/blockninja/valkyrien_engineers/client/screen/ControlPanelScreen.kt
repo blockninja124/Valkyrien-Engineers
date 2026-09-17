@@ -28,8 +28,10 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.registries.ForgeRegistries
 import java.awt.Color
+import kotlin.collections.component1
+import kotlin.collections.component2
 
-class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
+class ControlPanelScreen(var blocks: Map<Long, ControlBlockData>) :
     WindowScreen(ElementaVersion.V11, drawDefaultBackground = false), CloseMeScreen {
 
     val addedBlocks: MutableMap<UIContainer, ControlBlockData> = mutableMapOf()
@@ -118,9 +120,8 @@ class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
     } childOf window
 
     init {
-        blocks.forEach { (l, d) ->
-            addBlock(stackOf(ResourceLocation.parse(d.id)), d)
-        }
+
+        setupBlocks()
 
         searchBox.onMouseClick { searchBoxTextInput.grabWindowFocus() }
 
@@ -134,7 +135,15 @@ class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
         middleBlockScroll.setScrollBarComponent(middleScrollbarGrip, true, false)
     }
 
-    private fun addBlock(stack: ItemStack, data: ControlBlockData) {
+    private fun setupBlocks() {
+        scrollContainer.clearChildren()
+
+        blocks.forEach { (l, d) ->
+            addBlock(l, stackOf(ResourceLocation.parse(d.id)), d)
+        }
+    }
+
+    private fun addBlock(position: Long, stack: ItemStack, data: ControlBlockData) {
         val container = UIContainer().constrain {
             y = SiblingConstraint(padding = 1f)
             width = 100.percent()
@@ -145,7 +154,7 @@ class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
         container.onMouseClick { event ->
             val data = addedBlocks[container] ?: return@onMouseClick
             val properties = data::class.members
-                .filterIsInstance<kotlin.reflect.KProperty1<*, *>>()
+                .filterIsInstance<kotlin.reflect.KMutableProperty1<*, *>>()
                 .filter { it.annotations.any { annotation -> annotation is VisibleInControlPanel } }
 
             middleBlockScroll.clearChildren()
@@ -154,7 +163,11 @@ class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
                 val annotation = property.annotations
                     .filterIsInstance<VisibleInControlPanel>()
                     .firstOrNull()
-                addOption(property.name, property.getter.call(data), annotation!!)
+                addOption(property.name, property.getter.call(data), annotation!!) { value ->
+                    property.setter.call(data, value)
+                    // TODO: Bad bad recreating whole thing
+                    setupBlocks()
+                }
             }
         }
 
@@ -174,7 +187,7 @@ class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
         } childOf container
     }
 
-    private fun addOption(name: String, value: Any?, annotation: VisibleInControlPanel) {
+    private fun addOption(name: String, value: Any?, annotation: VisibleInControlPanel, setter: (Any) -> Unit) {
         value ?: return
 
         UIText(name).constrain {
@@ -204,26 +217,38 @@ class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
             box.onMouseClick { textInput.grabWindowFocus() }
 
             textInput.setText(value)
+
+            textInput.onKeyType { c, i ->
+                setter(textInput.getText())
+            }
         }
 
         if (value is Int) {
-            UISlider(annotation.min.toInt(), annotation.max.toInt(), value).constrain {
+            val slider = UISlider(annotation.min.toInt(), annotation.max.toInt(), value).constrain {
                 x = CenterConstraint()
                 y = SiblingConstraint()
 
                 width = 80.percent()
                 height = 12.pixels()
             } childOf middleBlockScroll
+
+            slider.onValueChange { d ->
+                setter(d.toInt())
+            }
         }
 
         if (value is Double) {
-            UISlider(annotation.min, annotation.max, value).constrain {
+            val slider = UISlider(annotation.min, annotation.max, value).constrain {
                 x = CenterConstraint()
                 y = SiblingConstraint()
 
                 width = 80.percent()
                 height = 12.pixels()
             } childOf middleBlockScroll
+
+            slider.onValueChange { d ->
+                setter(d)
+            }
         }
     }
 
@@ -231,7 +256,6 @@ class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
         return false
     }
 
-    //            graphics.renderItem(stack, 10, height / 2 - 20 + (20*i))
     private fun stackOf(id: ResourceLocation): ItemStack =
         ForgeRegistries.ITEMS.getValue(id)?.let(::ItemStack) ?: ItemStack.EMPTY
 }
