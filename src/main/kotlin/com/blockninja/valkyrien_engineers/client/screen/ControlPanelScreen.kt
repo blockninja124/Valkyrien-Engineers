@@ -36,7 +36,7 @@ import kotlin.collections.component2
 class ControlPanelScreen(var blocks: Map<Long, ControlBlockData>) :
     WindowScreen(ElementaVersion.V11, drawDefaultBackground = false), CloseMeScreen {
 
-    val addedBlocks: MutableMap<UIContainer, ControlBlockData> = mutableMapOf()
+    val addedBlocks: MutableMap<UIBlock, ControlBlockData> = mutableMapOf()
 
     val mainWindow = UIBlock(Color(33, 42, 49, 200)).constrain {
         x = CenterConstraint()
@@ -121,6 +121,13 @@ class ControlPanelScreen(var blocks: Map<Long, ControlBlockData>) :
         y = 10.pixels(true)
     } childOf window
 
+    /**
+     * Which block in the scroll container is the user selecting.
+     *
+     * Used for the lighter-background decoration
+     */
+    var activeBlock: UIBlock? = null
+
     init {
 
         setupBlocks()
@@ -146,7 +153,7 @@ class ControlPanelScreen(var blocks: Map<Long, ControlBlockData>) :
     }
 
     private fun addBlock(position: Long, stack: ItemStack, data: ControlBlockData) {
-        val container = UIContainer().constrain {
+        val container = UIBlock(Color(0, 0, 0, 0)).constrain {
             y = SiblingConstraint(padding = 1f)
             width = 100.percent()
             height = 25.pixels()
@@ -155,6 +162,11 @@ class ControlPanelScreen(var blocks: Map<Long, ControlBlockData>) :
         // Sussy reflection, yay
         container.onMouseClick { event ->
             val data = addedBlocks[container] ?: return@onMouseClick
+
+            activeBlock?.setColor(Color(0, 0, 0, 0))
+            container.setColor(Color(255, 255, 255, 50))
+            activeBlock = container
+
             val properties = data::class.members
                 .filterIsInstance<kotlin.reflect.KMutableProperty1<*, *>>()
                 .filter { it.annotations.any { annotation -> annotation is VisibleInControlPanel } }
@@ -176,7 +188,6 @@ class ControlPanelScreen(var blocks: Map<Long, ControlBlockData>) :
                 }
             }
         }
-
 
         addedBlocks[container] = data
 
