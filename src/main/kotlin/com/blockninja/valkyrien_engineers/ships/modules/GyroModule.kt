@@ -11,7 +11,7 @@ import org.valkyrienskies.core.api.world.PhysLevel
 @OptIn(VsBeta::class)
 class GyroModule() : Module<GyroModule.GyroData>() {
 
-    class GyroData(name: String, @VisibleInControlPanel var override: Int): BaseData("valkyrien_engineers:gyroscope", name)
+    class GyroData(name: String, @VisibleInControlPanel(min = 0.0, max = 100.0) var strength: Int): BaseData("valkyrien_engineers:gyroscope", name)
 
     @Volatile
     var xRot = 0.0
@@ -23,8 +23,6 @@ class GyroModule() : Module<GyroModule.GyroData>() {
 
     @OptIn(PhysTickOnly::class)
     override fun physTick(master: MasterAttachment, physShip: PhysShip, physLevel: PhysLevel) {
-        val gyro_count = blocks.values.size
-
         // angularVelocity is in worldspace, and is radians
         //println(physShip.angularVelocity.toNiceString())
 
@@ -49,7 +47,7 @@ class GyroModule() : Module<GyroModule.GyroData>() {
         //println(rollRate)
         //println("---")
 
-        val strength = gyro_count * 100000
+        val strength = blocks.values.sumOf { data -> (data.strength * 1000) }
 
         val torque = Vector3d(up).mul(-yRot * strength)
             .fma(xRot * strength, right)

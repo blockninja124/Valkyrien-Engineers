@@ -26,7 +26,7 @@ class GyroscopeBlockEntity(pos: BlockPos, state: BlockState) :
             onDataChanged()
         }
 
-    var override: Int = 0
+    var strength: Int = 100
         set(value) {
             field = value
             onDataChanged()
@@ -48,14 +48,14 @@ class GyroscopeBlockEntity(pos: BlockPos, state: BlockState) :
 
     fun onDataChanged() {
         setChanged()
-        module?.blocks[blockPos.asLong()] = GyroModule.GyroData(name, override)
+        module?.blocks[blockPos.asLong()] = GyroModule.GyroData(name, strength)
     }
 
     override fun saveAdditional(tag: CompoundTag) {
         super.saveAdditional(tag)
 
         tag.putString("name", name)
-        tag.putInt("override", override)
+        tag.putInt("strength", strength)
     }
 
     override fun load(tag: CompoundTag) {
@@ -64,13 +64,13 @@ class GyroscopeBlockEntity(pos: BlockPos, state: BlockState) :
         if (tag.contains("name")) {
             name = tag.getString("name")
         }
-        if (tag.contains("override")) {
-            override = tag.getInt("override")
+        if (tag.contains("strength")) {
+            strength = tag.getInt("strength")
         }
     }
 
     override fun updateFrom(newData: GyroModule.GyroData) {
         name = newData.name
-        override = newData.override
+        strength = newData.strength
     }
 }
