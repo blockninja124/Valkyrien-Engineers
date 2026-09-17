@@ -45,7 +45,7 @@ class ShortThruster(properties: Properties) : DirectionalBlock(properties), Enti
             ThrusterModule.ThrusterData(
                 MasterAttachment.getOrCreate(ship).thrusters.nextName(facing),
                 facing,
-                0
+                0.0
             )
     }
 

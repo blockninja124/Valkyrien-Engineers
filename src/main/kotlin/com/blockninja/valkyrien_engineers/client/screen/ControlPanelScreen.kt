@@ -2,6 +2,7 @@ package com.blockninja.valkyrien_engineers.client.screen
 
 import com.blockninja.valkyrien_engineers.ships.modules.VisibleInControlPanel
 import com.blockninja.valkyrien_engineers.client.screen.component.UIItem
+import com.blockninja.valkyrien_engineers.client.screen.component.UISlider
 import com.blockninja.valkyrien_engineers.ships.modules.ControlBlockData
 import gg.essential.elementa.ElementaVersion
 import gg.essential.elementa.UIComponent
@@ -147,12 +148,16 @@ class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
                 .filterIsInstance<kotlin.reflect.KProperty1<*, *>>()
                 .filter { it.annotations.any { annotation -> annotation is VisibleInControlPanel } }
 
+            middleBlockScroll.clearChildren()
             for (property in properties) {
-                middleBlockScroll.clearChildren()
                 //println("${property.name} = ${property.getter.call(data)}")
-                addOption(property.name, property.getter.call(data))
+                val annotation = property.annotations
+                    .filterIsInstance<VisibleInControlPanel>()
+                    .firstOrNull()
+                addOption(property.name, property.getter.call(data), annotation!!)
             }
         }
+
 
         addedBlocks[container] = data
 
@@ -169,7 +174,7 @@ class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
         } childOf container
     }
 
-    private fun addOption(name: String, value: Any?) {
+    private fun addOption(name: String, value: Any?, annotation: VisibleInControlPanel) {
         value ?: return
 
         UIText(name).constrain {
@@ -201,8 +206,24 @@ class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
             textInput.setText(value)
         }
 
-        if (value is Number) {
-            // TODO
+        if (value is Int) {
+            UISlider(annotation.min.toInt(), annotation.max.toInt(), value).constrain {
+                x = CenterConstraint()
+                y = SiblingConstraint()
+
+                width = 80.percent()
+                height = 12.pixels()
+            } childOf middleBlockScroll
+        }
+
+        if (value is Double) {
+            UISlider(annotation.min, annotation.max, value).constrain {
+                x = CenterConstraint()
+                y = SiblingConstraint()
+
+                width = 80.percent()
+                height = 12.pixels()
+            } childOf middleBlockScroll
         }
     }
 

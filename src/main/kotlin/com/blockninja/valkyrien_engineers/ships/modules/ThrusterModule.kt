@@ -14,7 +14,7 @@ import org.valkyrienskies.mod.common.util.toJOMLD
 @OptIn(VsBeta::class)
 class ThrusterModule() : Module<ThrusterModule.ThrusterData>() {
 
-    class ThrusterData(name: String, var direction: Direction, @VisibleInControlPanel var override: Int): BaseData("valkyrien_engineers:thruster", name)
+    class ThrusterData(name: String, var direction: Direction, @VisibleInControlPanel(max = THRUSTER_STRENGTH / 100) var override: Double): BaseData("valkyrien_engineers:thruster", name)
 
     @Volatile
     var input = Vector3d()
