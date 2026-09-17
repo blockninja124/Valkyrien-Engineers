@@ -91,6 +91,11 @@ repositories {
 }
 
 
+configurations {
+    shade
+    compileOnly.extendsFrom shade
+}
+
 dependencies {
     // region mixins
     annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
@@ -129,8 +134,9 @@ dependencies {
 
     modImplementation("maven.modrinth:zerocore:1.20.1-2.1.45")
 
-    implementation("gg.essential:elementa:774")
-    modImplementation("gg.essential:universalcraft-1.20.1-forge:530")
+    shade("gg.essential:elementa:774") { transitive = false }
+    shade("gg.essential:universalcraft-1.20.1-forge:530") { transitive = false }
+
 
     // Create
     //modImplementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
@@ -146,10 +152,16 @@ dependencies {
 
 shadowJar {
     archiveClassifier.set(null)
-    zip64 true
+
+    configurations = [project.configurations.shade]
+
     relocate("gg.essential.elementa", "com.blockninja.elementa")
     // elementa dependencies
-    relocate("gg.essential.universalcraft", "com.blockninja.universalcraft")
+    relocate("gg.essential.universal", "com.blockninja.universal")
+
+    exclude "META-INF/*.SF"
+    exclude "META-INF/*.DSA"
+    exclude "META-INF/*.RSA"
 }
 tasks.named("reobfJar").configure { dependsOn(tasks.named("shadowJar")) }
 
@@ -179,11 +191,6 @@ jar {
                     "MixinConfigs"            : "${mixinId}.mixins.json", // TODO: figure out why the MixinConfigs field did not add automatically
         ])
     }
-}
-
-configurations {
-    shade
-    implementation.extendsFrom shade
 }
 
 processResources {
