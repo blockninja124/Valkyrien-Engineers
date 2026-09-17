@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState
 import org.valkyrienskies.mod.common.getLoadedShipManagingPos
 
 class GyroscopeBlockEntity(pos: BlockPos, state: BlockState) :
-    BlockEntity(ModBlockEntities.GYROSCOPE.get(), pos, state) {
+    BlockEntity(ModBlockEntities.GYROSCOPE.get(), pos, state), UpdatedFromControlPanel<GyroModule.GyroData> {
 
     private val module: GyroModule?
         get() {
@@ -67,5 +67,10 @@ class GyroscopeBlockEntity(pos: BlockPos, state: BlockState) :
         if (tag.contains("override")) {
             override = tag.getInt("override")
         }
+    }
+
+    override fun updateFrom(newData: GyroModule.GyroData) {
+        name = newData.name
+        override = newData.override
     }
 }

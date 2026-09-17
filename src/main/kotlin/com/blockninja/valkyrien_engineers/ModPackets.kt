@@ -1,16 +1,21 @@
 package com.blockninja.valkyrien_engineers
 
+import com.blockninja.valkyrien_engineers.blockentity.UpdatedFromControlPanel
 import com.blockninja.valkyrien_engineers.client.screen.ControlPanelScreen
 import com.blockninja.valkyrien_engineers.entity.ControlSeatEntity
 import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket
 import com.blockninja.valkyrien_engineers.packets.ControlSeatMousePacket
 import com.blockninja.valkyrien_engineers.packets.OpenControlPanelPacket
+import com.blockninja.valkyrien_engineers.packets.UpdateBlockEntityFromControlPanelPacket
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.client.Minecraft
+import net.minecraft.core.BlockPos
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import org.joml.Vector3d
 import org.valkyrienskies.core.api.ships.LoadedServerShip
 import org.valkyrienskies.mod.common.getLoadedShipManagingPos
+import org.valkyrienskies.mod.common.toWorldCoordinates
 import org.valkyrienskies.mod.common.util.MinecraftPlayer
 import org.valkyrienskies.mod.common.vsCore
 
@@ -20,6 +25,7 @@ object ModPackets {
         ControlSeatInputPacket::class.register()
         ControlSeatMousePacket::class.register()
         OpenControlPanelPacket::class.register()
+        UpdateBlockEntityFromControlPanelPacket::class.register()
     }
 
     fun registerHandlers() = with(vsCore.simplePacketNetworking) {
@@ -57,6 +63,21 @@ object ModPackets {
             // Handlers run on the network thread; screens must be opened on the client thread
             Minecraft.getInstance().execute {
                 Minecraft.getInstance().setScreen(ControlPanelScreen(packet.blocks))
+            }
+        }
+
+        UpdateBlockEntityFromControlPanelPacket::class.registerServerHandler { packet, iPlayer ->
+            val player = (iPlayer as MinecraftPlayer).player as ServerPlayer
+
+            val level = player.level() as ServerLevel
+            val pos = BlockPos.of(packet.position)
+
+            val posInWorld = player.level().toWorldCoordinates(pos.center)
+            // TODO: Implement distance check + radio signal distance
+
+            val be = level.getBlockEntity(pos)
+            if (be is UpdatedFromControlPanel<*>) {
+                be.updateFromUnsafe(packet.newData)
             }
         }
     }

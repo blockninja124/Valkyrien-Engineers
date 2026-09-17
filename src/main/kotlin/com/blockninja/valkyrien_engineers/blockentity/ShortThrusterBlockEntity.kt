@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState
 import org.valkyrienskies.mod.common.getLoadedShipManagingPos
 
 class ShortThrusterBlockEntity(pos: BlockPos, state: BlockState) :
-    BlockEntity(ModBlockEntities.SHORT_THRUSTER.get(), pos, state) {
+    BlockEntity(ModBlockEntities.SHORT_THRUSTER.get(), pos, state), UpdatedFromControlPanel<ThrusterModule.ThrusterData> {
 
     private val module: ThrusterModule?
         get() {
@@ -80,5 +80,10 @@ class ShortThrusterBlockEntity(pos: BlockPos, state: BlockState) :
         if (tag.contains("override")) {
             override = tag.getDouble("override")
         }
+    }
+
+    override fun updateFrom(newData: ThrusterModule.ThrusterData) {
+        name = newData.name
+        override = newData.override
     }
 }
