@@ -3,14 +3,22 @@ package com.blockninja.valkyrien_engineers.entity
 import com.blockninja.valkyrien_engineers.client.ModKeyBindings
 import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket
 import com.blockninja.valkyrien_engineers.packets.ControlSeatMousePacket
+import com.blockninja.valkyrien_engineers.packets.OpenControlPanelPacket
+import com.blockninja.valkyrien_engineers.packets.RequestControlPanelPacket
+import com.blockninja.valkyrien_engineers.packets.ToggleDampenersPacket
+import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.client.Minecraft
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.level.Level
 import org.joml.Vector3d
 import org.joml.Vector3f
 import org.valkyrienskies.mod.common.config.VSKeyBindings
+import org.valkyrienskies.mod.common.getLoadedShipManagingPos
+import org.valkyrienskies.mod.common.playerWrapper
 import org.valkyrienskies.mod.common.vsCore
 
 class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entityType, level) {
@@ -48,6 +56,18 @@ class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entity
 
         val rollLeft = ModKeyBindings.rollLeft.isDown
         val rollRight = ModKeyBindings.rollRight.isDown
+
+        if (ModKeyBindings.dampeners.consumeClick()) {
+            with(vsCore.simplePacketNetworking) {
+                ToggleDampenersPacket().sendToServer()
+            }
+        }
+
+        if (ModKeyBindings.controlPanel.consumeClick()) {
+            with(vsCore.simplePacketNetworking) {
+                RequestControlPanelPacket().sendToServer()
+            }
+        }
 
         val impulse = Vector3f()
         impulse.z = if (forward == backward) 0.0f else if (forward) 1.0f else -1.0f

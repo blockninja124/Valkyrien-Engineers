@@ -6,15 +6,19 @@ import com.blockninja.valkyrien_engineers.entity.ControlSeatEntity
 import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket
 import com.blockninja.valkyrien_engineers.packets.ControlSeatMousePacket
 import com.blockninja.valkyrien_engineers.packets.OpenControlPanelPacket
+import com.blockninja.valkyrien_engineers.packets.RequestControlPanelPacket
+import com.blockninja.valkyrien_engineers.packets.ToggleDampenersPacket
 import com.blockninja.valkyrien_engineers.packets.UpdateBlockEntityFromControlPanelPacket
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.InteractionResult
 import org.joml.Vector3d
 import org.valkyrienskies.core.api.ships.LoadedServerShip
 import org.valkyrienskies.mod.common.getLoadedShipManagingPos
+import org.valkyrienskies.mod.common.playerWrapper
 import org.valkyrienskies.mod.common.toWorldCoordinates
 import org.valkyrienskies.mod.common.util.MinecraftPlayer
 import org.valkyrienskies.mod.common.vsCore
@@ -26,6 +30,8 @@ object ModPackets {
         ControlSeatMousePacket::class.register()
         OpenControlPanelPacket::class.register()
         UpdateBlockEntityFromControlPanelPacket::class.register()
+        ToggleDampenersPacket::class.register()
+        RequestControlPanelPacket::class.register()
     }
 
     fun registerHandlers() = with(vsCore.simplePacketNetworking) {
@@ -57,6 +63,32 @@ object ModPackets {
 
             //attachment.input = Vector3d(driving.impulse)
 
+        }
+
+        ToggleDampenersPacket::class.registerServerHandler { packet, iPlayer ->
+            val player = (iPlayer as MinecraftPlayer).player as ServerPlayer
+            val seat = player.vehicle as? ControlSeatEntity
+                ?: return@registerServerHandler
+
+            val ship = seat.level().getLoadedShipManagingPos(seat.blockPosition()) as? LoadedServerShip
+                ?: return@registerServerHandler
+
+            val attachment = MasterAttachment.getOrCreate(ship)
+            attachment.dampeners = !attachment.dampeners
+        }
+
+        RequestControlPanelPacket::class.registerServerHandler { packet, iPlayer ->
+            val player = (iPlayer as MinecraftPlayer).player as ServerPlayer
+            val seat = player.vehicle as? ControlSeatEntity
+                ?: return@registerServerHandler
+
+            val ship = seat.level().getLoadedShipManagingPos(seat.blockPosition()) as? LoadedServerShip
+                ?: return@registerServerHandler
+
+            val attachment = MasterAttachment.getOrCreate(ship)
+            with (vsCore.simplePacketNetworking) {
+                OpenControlPanelPacket(attachment.getControlBlocks()).sendToClient(player.playerWrapper)
+            }
         }
 
         OpenControlPanelPacket::class.registerClientHandler { packet ->

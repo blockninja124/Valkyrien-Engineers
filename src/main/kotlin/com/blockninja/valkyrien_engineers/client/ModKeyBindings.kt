@@ -26,10 +26,28 @@ object ModKeyBindings {
         CATEGORY
     )
 
+    val controlPanel = KeyMapping(
+        "key.$MOD_ID.control_panel",
+        KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_K,
+        CATEGORY
+    )
+
+    val dampeners = KeyMapping(
+        "key.$MOD_ID.dampeners",
+        KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_Z,
+        CATEGORY
+    )
+
     @JvmStatic
     fun register(event: RegisterKeyMappingsEvent) {
         event.register(rollLeft)
         event.register(rollRight)
+        event.register(controlPanel)
+        event.register(dampeners)
     }
 
     @JvmStatic

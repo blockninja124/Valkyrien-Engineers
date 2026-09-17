@@ -3,6 +3,8 @@
   "key.categories.valkyrien_engineers": "Valkyrien Engineers",
   "key.valkyrien_engineers.roll_left": "Roll Left",
   "key.valkyrien_engineers.roll_right": "Roll Right",
+  "key.valkyrien_engineers.control_panel": "Open control panel",
+  "key.valkyrien_engineers.dampeners": "Toggle Dampeners",
   "block.valkyrien_engineers.control_seat": "Control Seat",
   "block.valkyrien_engineers.thruster": "Thruster",
   "block.valkyrien_engineers.gyroscope": "Gyroscope",

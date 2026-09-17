@@ -79,9 +79,7 @@ class ControlPanel() : FaceAttachedHorizontalDirectionalBlock(
 
 
         with (vsCore.simplePacketNetworking) {
-
             OpenControlPanelPacket(MasterAttachment.getOrCreate(ship).getControlBlocks()).sendToClient(player.playerWrapper)
-
         }
 
         return InteractionResult.SUCCESS
