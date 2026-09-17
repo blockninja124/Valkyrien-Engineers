@@ -72,12 +72,14 @@ object ModPackets {
             val level = player.level() as ServerLevel
             val pos = BlockPos.of(packet.position)
 
-            val posInWorld = player.level().toWorldCoordinates(pos.center)
-            // TODO: Implement distance check + radio signal distance
+            level.server.execute {
+                val posInWorld = level.toWorldCoordinates(pos.center)
+                // TODO: Implement distance check + radio signal distance
 
-            val be = level.getBlockEntity(pos)
-            if (be is UpdatedFromControlPanel<*>) {
-                be.updateFromUnsafe(packet.newData)
+                val be = level.getBlockEntity(pos)
+                if (be is UpdatedFromControlPanel<*>) {
+                    be.updateFromUnsafe(packet.newData)
+                }
             }
         }
     }

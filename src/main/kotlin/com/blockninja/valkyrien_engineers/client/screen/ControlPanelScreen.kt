@@ -3,6 +3,7 @@ package com.blockninja.valkyrien_engineers.client.screen
 import com.blockninja.valkyrien_engineers.ships.modules.VisibleInControlPanel
 import com.blockninja.valkyrien_engineers.client.screen.component.UIItem
 import com.blockninja.valkyrien_engineers.client.screen.component.UISlider
+import com.blockninja.valkyrien_engineers.packets.UpdateBlockEntityFromControlPanelPacket
 import com.blockninja.valkyrien_engineers.ships.modules.ControlBlockData
 import gg.essential.elementa.ElementaVersion
 import gg.essential.elementa.UIComponent
@@ -27,6 +28,7 @@ import gg.essential.elementa.effects.OutlineEffect
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.registries.ForgeRegistries
+import org.valkyrienskies.mod.common.vsCore
 import java.awt.Color
 import kotlin.collections.component1
 import kotlin.collections.component2
@@ -167,6 +169,10 @@ class ControlPanelScreen(var blocks: Map<Long, ControlBlockData>) :
                     property.setter.call(data, value)
                     // TODO: Bad bad recreating whole thing
                     setupBlocks()
+
+                    with (vsCore.simplePacketNetworking) {
+                        UpdateBlockEntityFromControlPanelPacket(position, data).sendToServer()
+                    }
                 }
             }
         }
