@@ -2,7 +2,6 @@ package com.blockninja.valkyrien_engineers.ships.modules
 
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.core.Direction
-import net.minecraft.core.Holder
 import org.joml.Vector3d
 import org.joml.Vector3dc
 import org.valkyrienskies.core.api.VsBeta
@@ -74,7 +73,16 @@ class ThrusterModule() : Module<ThrusterModule.ThrusterData>() {
             .toMutableMap()
 
         byDirection.forEach { (dir, thrusters) ->
-            if (thrusters.isEmpty()) return@forEach
+            val activeThrusters = thrusters.filter { (lng, data) -> data.override == 0.0 }
+            val overrideThrusters = thrusters.filter { (lng, data) -> data.override != 0.0 }
+
+            if (overrideThrusters.isNotEmpty()) {
+                overrideThrusters.forEach {
+                    physShip.applyModelForce(dir.normal.toJOMLD().mul((it.second.override * 100).coerceIn(0.0, THRUSTER_STRENGTH)))
+                }
+            }
+
+            if (activeThrusters.isEmpty()) return@forEach
 
             val dirVec = dir.normal.toJOMLD()
 
@@ -82,7 +90,7 @@ class ThrusterModule() : Module<ThrusterModule.ThrusterData>() {
             var amount = dirVec.dot(demand)
             if (amount <= 0.0) return@forEach
 
-            amount = amount.coerceAtMost(thrusters.size.toDouble())
+            amount = amount.coerceAtMost(activeThrusters.size.toDouble())
 
             // Run as many thrusters as possible at full strength, then the last one partial strength
             // TODO: Make it average out the thrust for tidier thruster plumes
