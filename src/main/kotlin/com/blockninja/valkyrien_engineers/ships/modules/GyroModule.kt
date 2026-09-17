@@ -11,7 +11,7 @@ import org.valkyrienskies.core.api.world.PhysLevel
 @OptIn(VsBeta::class)
 class GyroModule() : Module<GyroModule.GyroData>() {
 
-    class GyroData(name: String, var override: Int): BaseData("valkyrien_engineers:gyroscope", name)
+    class GyroData(name: String, @VisibleInControlPanel var override: Int): BaseData("valkyrien_engineers:gyroscope", name)
 
     @Volatile
     var xRot = 0.0

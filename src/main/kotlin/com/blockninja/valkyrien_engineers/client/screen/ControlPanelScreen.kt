@@ -1,8 +1,10 @@
 package com.blockninja.valkyrien_engineers.client.screen
 
+import com.blockninja.valkyrien_engineers.ships.modules.VisibleInControlPanel
 import com.blockninja.valkyrien_engineers.client.screen.component.UIItem
 import com.blockninja.valkyrien_engineers.ships.modules.ControlBlockData
 import gg.essential.elementa.ElementaVersion
+import gg.essential.elementa.UIComponent
 import gg.essential.elementa.WindowScreen
 import gg.essential.elementa.components.ScrollComponent
 import gg.essential.elementa.components.UIBlock
@@ -21,17 +23,15 @@ import gg.essential.elementa.dsl.percent
 import gg.essential.elementa.dsl.pixels
 import gg.essential.elementa.dsl.plus
 import gg.essential.elementa.effects.OutlineEffect
-import net.minecraft.core.BlockPos
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.registries.ForgeRegistries
 import java.awt.Color
 
-
 class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
     WindowScreen(ElementaVersion.V11, drawDefaultBackground = false), CloseMeScreen {
 
-    val addedBlocks: MutableMap<UIContainer, Pair<String, BlockPos>> = mutableMapOf()
+    val addedBlocks: MutableMap<UIContainer, ControlBlockData> = mutableMapOf()
 
     val mainWindow = UIBlock(Color(33, 42, 49, 200)).constrain {
         x = CenterConstraint()
@@ -83,6 +83,34 @@ class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
         height = 10.percent()
     } childOf scrollbarBackground
 
+    val middleBlock = UIBlock(Color(43, 52, 59, 200)).constrain {
+        x = SiblingConstraint() + 3f.percent()
+        y = 5.percent()
+        width = 40f.percent()
+        height = 90f.percent()
+    } childOf mainWindow effect OutlineEffect(Color(23, 32, 39, 255), 1f)
+
+    val middleBlockScroll = ScrollComponent().constrain {
+        x = 2.percent()
+        y = SiblingConstraint() + 5.pixels()
+        width = 95.percent() - 3.percent()
+        height = 98.percent() - 5.pixels()
+    } childOf middleBlock
+
+    val middleScrollbarBackground = UIBlock(Color(23, 32, 39, 100)).constrain {
+        x = 0f.pixels(true)
+        y = 0f.pixels()
+        width = 4.percent()
+        height = 100.percent()
+    } childOf middleBlock
+
+    val middleScrollbarGrip = UIBlock(Color(73, 82, 89)).constrain {
+        x = 0.pixels()
+        y = 0.pixels()
+        width = 100.percent()
+        height = 10.percent()
+    } childOf middleScrollbarBackground
+
     val inspec = Inspector(window).constrain {
         x = 10.pixels(true)
         y = 10.pixels(true)
@@ -90,28 +118,43 @@ class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
 
     init {
         blocks.forEach { (l, d) ->
-            addBlock(BlockPos.of(l), stackOf(ResourceLocation.parse(d.id)), d.name)
+            addBlock(stackOf(ResourceLocation.parse(d.id)), d)
         }
 
         searchBox.onMouseClick { searchBoxTextInput.grabWindowFocus() }
 
         searchBoxTextInput.onKeyType { c, i ->
             scrollContainer.filterChildren { component ->
-                addedBlocks[component]?.first?.contains(searchBoxTextInput.getText(), true) == true
+                addedBlocks[component]?.name?.contains(searchBoxTextInput.getText(), true) == true
             }
         }
 
         scrollContainer.setScrollBarComponent(scrollbarGrip, true, false)
+        middleBlockScroll.setScrollBarComponent(middleScrollbarGrip, true, false)
     }
 
-    private fun addBlock(position: BlockPos, stack: ItemStack, name: String) {
+    private fun addBlock(stack: ItemStack, data: ControlBlockData) {
         val container = UIContainer().constrain {
             y = SiblingConstraint(padding = 1f)
             width = 100.percent()
             height = 25.pixels()
         } childOf scrollContainer
 
-        addedBlocks[container] = Pair(name, position)
+        // Sussy reflection, yay
+        container.onMouseClick { event ->
+            val data = addedBlocks[container] ?: return@onMouseClick
+            val properties = data::class.members
+                .filterIsInstance<kotlin.reflect.KProperty1<*, *>>()
+                .filter { it.annotations.any { annotation -> annotation is VisibleInControlPanel } }
+
+            for (property in properties) {
+                middleBlockScroll.clearChildren()
+                //println("${property.name} = ${property.getter.call(data)}")
+                addOption(property.name, property.getter.call(data))
+            }
+        }
+
+        addedBlocks[container] = data
 
         UIItem(stack).constrain {
             x = 0.pixels()
@@ -120,10 +163,47 @@ class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
             width = AspectConstraint()
         } childOf container
 
-        UIText(name).constrain {
+        UIText(data.name).constrain {
             x = SiblingConstraint() + 2.percent()
             y = CenterConstraint()
         } childOf container
+    }
+
+    private fun addOption(name: String, value: Any?) {
+        value ?: return
+
+        UIText(name).constrain {
+            x = CenterConstraint()
+            y = SiblingConstraint(15f)
+
+            height = 12.pixels()
+        } childOf middleBlockScroll
+
+        if (value is String) {
+            val box = UIBlock(Color(73, 82, 89)).constrain {
+                x = CenterConstraint()
+                y = SiblingConstraint()
+
+                width = 80.percent()
+                height = 12.pixels()
+            } childOf middleBlockScroll
+
+            val textInput = UITextInput("").constrain {
+                x = 0.pixels()
+                y = 0.pixels()
+
+                height = 100.percent()
+                width = 100.percent()
+            } childOf box
+
+            box.onMouseClick { textInput.grabWindowFocus() }
+
+            textInput.setText(value)
+        }
+
+        if (value is Number) {
+            // TODO
+        }
     }
 
     override fun isPauseScreen(): Boolean {
