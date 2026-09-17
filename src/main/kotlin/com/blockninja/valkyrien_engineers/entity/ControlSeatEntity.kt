@@ -8,6 +8,7 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.level.Level
+import org.joml.Vector3d
 import org.joml.Vector3f
 import org.valkyrienskies.mod.common.config.VSKeyBindings
 import org.valkyrienskies.mod.common.vsCore
@@ -57,6 +58,13 @@ class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entity
 
         with(vsCore.simplePacketNetworking) {
             ControlSeatInputPacket(impulse, roll, sprint).sendToServer()
+        }
+    }
+
+    override fun ejectPassengers() {
+        super.ejectPassengers()
+        with(vsCore.simplePacketNetworking) {
+            ControlSeatInputPacket(Vector3f(), 0.0f, false).sendToServer()
         }
     }
 
