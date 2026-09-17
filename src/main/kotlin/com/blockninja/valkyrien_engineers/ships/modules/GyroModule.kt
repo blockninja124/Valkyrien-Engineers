@@ -1,6 +1,7 @@
 package com.blockninja.valkyrien_engineers.ships.modules
 
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
+import net.minecraft.core.Direction
 import org.joml.Vector3d
 import org.valkyrienskies.core.api.VsBeta
 import org.valkyrienskies.core.api.ships.PhysShip
@@ -8,7 +9,9 @@ import org.valkyrienskies.core.api.util.PhysTickOnly
 import org.valkyrienskies.core.api.world.PhysLevel
 
 @OptIn(VsBeta::class)
-class GyroModule() : Module() {
+class GyroModule() : Module<GyroModule.GyroData>() {
+
+    class GyroData(name: String, var override: Int): BaseData("valkyrien_engineers:gyroscope", name)
 
     @Volatile
     var xRot = 0.0
@@ -18,14 +21,10 @@ class GyroModule() : Module() {
     @Volatile
     var roll = 0.0
 
-    @Volatile
-    var gyro_count = 0
-
-    @Volatile
-    var gyros: MutableSet<Long> = mutableSetOf()
-
     @OptIn(PhysTickOnly::class)
     override fun physTick(master: MasterAttachment, physShip: PhysShip, physLevel: PhysLevel) {
+        val gyro_count = blocks.values.size
+
         // angularVelocity is in worldspace, and is radians
         //println(physShip.angularVelocity.toNiceString())
 
@@ -64,6 +63,10 @@ class GyroModule() : Module() {
         if (roll == 0.0) torque.fma(-rollRate * strength * 0.8, forward)
 
         physShip.applyModelTorque(torque)
+    }
+
+    override fun nextName(dir: Direction?): String {
+        return "Gyroscope ${blocks.values.size}"
     }
 
 

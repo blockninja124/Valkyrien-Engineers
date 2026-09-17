@@ -1,6 +1,7 @@
 package com.blockninja.valkyrien_engineers.client.screen
 
 import com.blockninja.valkyrien_engineers.client.screen.component.UIItem
+import com.blockninja.valkyrien_engineers.ships.modules.ControlBlockData
 import gg.essential.elementa.ElementaVersion
 import gg.essential.elementa.WindowScreen
 import gg.essential.elementa.components.ScrollComponent
@@ -26,7 +27,6 @@ import net.minecraft.world.item.ItemStack
 import net.minecraftforge.registries.ForgeRegistries
 import java.awt.Color
 
-data class ControlBlockData(val id: String, val name: String)
 
 class ControlPanelScreen(blocks: Map<Long, ControlBlockData>) :
     WindowScreen(ElementaVersion.V11, drawDefaultBackground = false), CloseMeScreen {

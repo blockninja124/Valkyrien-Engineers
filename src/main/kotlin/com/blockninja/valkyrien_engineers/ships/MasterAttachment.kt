@@ -1,7 +1,7 @@
 package com.blockninja.valkyrien_engineers.ships
 
-import com.blockninja.valkyrien_engineers.client.screen.ControlBlockData
 import com.blockninja.valkyrien_engineers.ships.modules.BatteryModule
+import com.blockninja.valkyrien_engineers.ships.modules.ControlBlockData
 import com.blockninja.valkyrien_engineers.ships.modules.GyroModule
 import com.blockninja.valkyrien_engineers.ships.modules.ThrusterModule
 import org.joml.Vector3d
@@ -41,15 +41,19 @@ class MasterAttachment: ShipPhysicsListener {
 
     fun getControlBlocks(): Map<Long, ControlBlockData> {
         val map = mutableMapOf<Long, ControlBlockData>()
-        gyroscopes.gyros.forEach { l ->
-            map[l] = ControlBlockData("valkyrien_engineers:gyroscope", "Gyroscope")
-        }
 
-        thrusters.available_thrusters.forEach { (key, value) ->
+        map.putAll(gyroscopes.blocks)
+        map.putAll(thrusters.blocks)
+        map.putAll(batteries.blocks)
+        /*gyroscopes.gyros.forEach { l ->
+            map[l] = ControlBlockData("valkyrien_engineers:gyroscope", "Gyroscope")
+        }*/
+
+        /*thrusters.available_thrusters.forEach { (key, value) ->
             value.forEach { l ->
                 map[l] = ControlBlockData("valkyrien_engineers:thruster", "Thruster [$key]")
             }
-        }
+        }*/
 
         return map
     }

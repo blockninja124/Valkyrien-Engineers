@@ -2,6 +2,7 @@ package com.blockninja.valkyrien_engineers.ships.modules
 
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.core.Direction
+import net.minecraft.core.Holder
 import org.joml.Vector3d
 import org.joml.Vector3dc
 import org.valkyrienskies.core.api.VsBeta
@@ -11,12 +12,12 @@ import org.valkyrienskies.core.api.world.PhysLevel
 import org.valkyrienskies.mod.common.util.toJOMLD
 
 @OptIn(VsBeta::class)
-class ThrusterModule() : Module() {
+class ThrusterModule() : Module<ThrusterModule.ThrusterData>() {
+
+    class ThrusterData(name: String, var direction: Direction, var override: Int): BaseData("valkyrien_engineers:thruster", name)
 
     @Volatile
     var input = Vector3d()
-    @Volatile
-    var available_thrusters: MutableMap<Direction, MutableSet<Long>> = mutableMapOf()
 
     @OptIn(PhysTickOnly::class)
     override fun physTick(master: MasterAttachment, physShip: PhysShip, physLevel: PhysLevel) {
@@ -47,7 +48,7 @@ class ThrusterModule() : Module() {
      * Result is in modelspace
      */
     private fun dampingDemand(physShip: PhysShip, gravity: Double): Vector3d {
-        val thrusterCount = available_thrusters.values.sumOf { it.size }
+        val thrusterCount = blocks.keys.count()
         if (thrusterCount == 0) return Vector3d()
 
         val mass = physShip.mass
@@ -68,7 +69,11 @@ class ThrusterModule() : Module() {
 
     // Schizo but it works
     private fun applyThrust(physShip: PhysShip, demand: Vector3dc) {
-        available_thrusters.forEach { (dir, thrusters) ->
+        val byDirection = blocks.entries
+            .groupBy({ it.value.direction }) { it.key to it.value }
+            .toMutableMap()
+
+        byDirection.forEach { (dir, thrusters) ->
             if (thrusters.isEmpty()) return@forEach
 
             val dirVec = dir.normal.toJOMLD()
@@ -107,6 +112,10 @@ class ThrusterModule() : Module() {
         return Vector3d(right).mul(-input.x())
             .fma(input.y(), up)
             .fma(input.z(), forward)
+    }
+
+    override fun nextName(dir: Direction?): String {
+        return "Thruster ${blocks.values.size} [$dir]"
     }
 
 
