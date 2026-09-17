@@ -39,6 +39,7 @@ class ValkyrienEngineers {
         vsApi.registerAttachment(MasterAttachment::class.java)
 
         ModBlocks.register(context)
+        ModBlockEntities.register(context)
         ModItems.register(context)
         ModEntities.register(context)
         ModTabs.register(context)
