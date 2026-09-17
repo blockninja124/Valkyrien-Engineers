@@ -2,7 +2,6 @@ package com.blockninja.valkyrien_engineers.blocks
 
 import com.blockninja.valkyrien_engineers.blockentity.ShortThrusterBlockEntity
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
-import com.blockninja.valkyrien_engineers.ships.modules.ThrusterModule
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel
@@ -40,13 +39,7 @@ class ShortThruster(properties: Properties) : DirectionalBlock(properties), Enti
     override fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState, movedByPiston: Boolean) {
         if (level !is ServerLevel) return
         val ship = level.getLoadedShipManagingPos(pos) ?: return
-        val facing = state.getValue(FACING).opposite
-        MasterAttachment.getOrCreate(ship).thrusters.blocks[pos.asLong()] =
-            ThrusterModule.ThrusterData(
-                MasterAttachment.getOrCreate(ship).thrusters.nextName(facing),
-                facing,
-                0.0
-            )
+        MasterAttachment.getOrCreate(ship)
     }
 
     override fun onRemove(
@@ -58,6 +51,6 @@ class ShortThruster(properties: Properties) : DirectionalBlock(properties), Enti
     ) {
         if (level !is ServerLevel) return
         val ship = level.getLoadedShipManagingPos(pos) ?: return
-        MasterAttachment.getOrCreate(ship).thrusters.blocks.remove(pos.asLong())
+        MasterAttachment.getOrCreate(ship)
     }
 }
