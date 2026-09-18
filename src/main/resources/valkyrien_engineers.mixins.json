@@ -8,8 +8,7 @@
     "MixinEntity"
   ],
   "client": [
-    "MinecraftMixin",
-    "accessor.CameraAccessor"
+    "MinecraftMixin"
   ],
   "injectors": {
     "defaultRequire": 1
