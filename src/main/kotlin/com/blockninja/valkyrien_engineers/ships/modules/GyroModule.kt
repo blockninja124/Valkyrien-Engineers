@@ -7,6 +7,7 @@ import org.valkyrienskies.core.api.VsBeta
 import org.valkyrienskies.core.api.ships.PhysShip
 import org.valkyrienskies.core.api.util.PhysTickOnly
 import org.valkyrienskies.core.api.world.PhysLevel
+import kotlin.math.pow
 
 @OptIn(VsBeta::class)
 class GyroModule() : Module<GyroModule.GyroData>() {
@@ -55,10 +56,13 @@ class GyroModule() : Module<GyroModule.GyroData>() {
 
         val yawAxis = forward.cross(right, Vector3d())
 
+        // TODO: I don't think this is correct
+        val scaleCompensation = (physShip.transform.shipToWorldScaling.x()).pow(2.0)
+
         // Damp rotation the player isn't controlling
-        if (xRot == 0.0) torque.fma(-pitchRate * strength * 0.8, right)
-        if (yRot == 0.0) torque.fma(yawRate * strength * 0.8, yawAxis)
-        if (roll == 0.0) torque.fma(-rollRate * strength * 0.8, forward)
+        if (xRot == 0.0) torque.fma(-pitchRate * strength * 0.8 * scaleCompensation, right)
+        if (yRot == 0.0) torque.fma(yawRate * strength * 0.8 * scaleCompensation, yawAxis)
+        if (roll == 0.0) torque.fma(-rollRate * strength * 0.8 * scaleCompensation, forward)
 
         physShip.applyModelTorque(torque)
     }

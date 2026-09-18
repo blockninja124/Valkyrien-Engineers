@@ -8,7 +8,9 @@ import org.valkyrienskies.core.api.VsBeta
 import org.valkyrienskies.core.api.ships.PhysShip
 import org.valkyrienskies.core.api.util.PhysTickOnly
 import org.valkyrienskies.core.api.world.PhysLevel
+import org.valkyrienskies.core.internal.ships.VsiPhysShip
 import org.valkyrienskies.mod.common.util.toJOMLD
+import kotlin.math.pow
 
 @OptIn(VsBeta::class)
 class ThrusterModule() : Module<ThrusterModule.ThrusterData>() {
@@ -53,9 +55,12 @@ class ThrusterModule() : Module<ThrusterModule.ThrusterData>() {
         val mass = physShip.mass
         if (mass <= 0.0) return Vector3d()
 
+        val scaleCompensation = (1 / physShip.transform.shipToWorldScaling.x()).pow(2.0)
+
         val needed = Vector3d(physShip.velocity)
             .mul(-mass)
             .fma(mass * gravity, Vector3d(0.0, 1.0, 0.0))
+            .mul(scaleCompensation)
 
         val neededModel = physShip.worldToShip.transformDirection(needed, Vector3d())
 
@@ -72,6 +77,8 @@ class ThrusterModule() : Module<ThrusterModule.ThrusterData>() {
             .groupBy({ it.value.direction }) { it.key to it.value }
             .toMutableMap()
 
+
+
         byDirection.forEach { (dir, thrusters) ->
             val activeThrusters = thrusters.filter { (lng, data) -> data.override == 0.0 }
             val overrideThrusters = thrusters.filter { (lng, data) -> data.override != 0.0 }
@@ -85,6 +92,7 @@ class ThrusterModule() : Module<ThrusterModule.ThrusterData>() {
             if (activeThrusters.isEmpty()) return@forEach
 
             val dirVec = dir.normal.toJOMLD()
+
 
             // The part of the demand this direction can push towards
             var amount = dirVec.dot(demand)
@@ -102,6 +110,7 @@ class ThrusterModule() : Module<ThrusterModule.ThrusterData>() {
 
             val remainder = amount - fullThrusters
             if (remainder > 0.0) {
+
                 physShip.applyModelForce(Vector3d(dirVec).mul(remainder * THRUSTER_STRENGTH))
             }
         }
