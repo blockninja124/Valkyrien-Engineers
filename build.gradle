@@ -129,8 +129,18 @@ dependencies {
 
     modImplementation("maven.modrinth:zerocore:1.20.1-2.1.45")
 
-    implementation("gg.essential:elementa:774")
-    modImplementation("gg.essential:universalcraft-1.20.1-forge:530")
+    jarJar(implementation("gg.essential:elementa:774")) {
+        version {
+            strictly '[774,)'
+            prefer '774'
+        }
+    }
+    jarJar(modImplementation("gg.essential:universalcraft-1.20.1-forge:530")) {
+        version {
+            strictly '[530,)'
+            prefer '530'
+        }
+    }
 
     // Create
     //modImplementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
@@ -143,15 +153,6 @@ dependencies {
     //modCompileOnly("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
     //modImplementation("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
 }
-
-shadowJar {
-    archiveClassifier.set(null)
-    zip64 true
-    relocate("gg.essential.elementa", "com.blockninja.elementa")
-    // elementa dependencies
-    relocate("gg.essential.universalcraft", "com.blockninja.universalcraft")
-}
-tasks.named("reobfJar").configure { dependsOn(tasks.named("shadowJar")) }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = "UTF-8"
