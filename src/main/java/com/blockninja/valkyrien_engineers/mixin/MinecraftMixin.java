@@ -2,22 +2,12 @@ package com.blockninja.valkyrien_engineers.mixin;
 
 import com.blockninja.valkyrien_engineers.client.ModKeyBindings;
 import com.blockninja.valkyrien_engineers.entity.ControlSeatEntity;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.commands.arguments.EntityAnchorArgument;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.nbt.TagParser;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -31,12 +21,14 @@ public class MinecraftMixin {
     @Shadow
     public LocalPlayer player;
 
+    @Final
     @Shadow
     public Options options;
 
     /**
      * Make sure no other mods touch our shit like idiots
      */
+    @Unique
     private boolean valkyrien_engineers$check(KeyMapping actual, KeyMapping expected, String which) {
         if (actual == expected) return true;
         if (!valkyrien_engineers$warnedOrdinal) {
@@ -50,6 +42,7 @@ public class MinecraftMixin {
         return false;
     }
 
+    @Unique
     private static boolean valkyrien_engineers$warnedOrdinal = false;
 
     @Unique
