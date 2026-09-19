@@ -2,7 +2,10 @@ package com.blockninja.valkyrien_engineers.ships.modules
 
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.core.Direction
+import org.joml.Matrix3d
+import org.joml.Matrix4d
 import org.joml.Vector3d
+import org.joml.Vector3dc
 import org.valkyrienskies.core.api.VsBeta
 import org.valkyrienskies.core.api.ships.PhysShip
 import org.valkyrienskies.core.api.util.PhysTickOnly
@@ -27,18 +30,21 @@ class GyroModule() : Module<GyroModule.GyroData>() {
         // angularVelocity is in worldspace, and is radians
         //println(physShip.angularVelocity.toNiceString())
 
-        val forward = Vector3d(master.forward_dir)
+        var forward: Vector3dc = Vector3d(master.forward_dir)
         if (forward.lengthSquared() < 1e-6) return
-        forward.normalize()
+        forward = forward.normalize(Vector3d())
 
         // Yaw spins about model up, pitch about the axis perpendicular to forward and up.
-        val up = Vector3d(0.0, 1.0, 0.0)
-        val right = forward.cross(up, Vector3d())
+        val up: Vector3dc = Vector3d(0.0, 1.0, 0.0)
+        var right: Vector3dc = forward.cross(up, Vector3d())
         if (right.lengthSquared() < 1e-6) return
-        right.normalize()
+        right = right.normalize(Vector3d())
+
+        val worldToShip = physShip.worldToShip
+        worldToShip.scale(1 / worldToShip.determinant(), Matrix4d())
 
         // The velocity of the ship in Model space axis
-        val omega = physShip.worldToShip.transformDirection(Vector3d(physShip.angularVelocity))
+        val omega = worldToShip.transformDirection(Vector3d(physShip.angularVelocity))
         val pitchRate =  omega.dot(right)
         val yawRate   = -omega.dot(forward.cross(right, Vector3d()))
         val rollRate  =  omega.dot(forward)
@@ -56,8 +62,7 @@ class GyroModule() : Module<GyroModule.GyroData>() {
 
         val yawAxis = forward.cross(right, Vector3d())
 
-        // TODO: I don't think this is correct
-        val scaleCompensation = (physShip.transform.shipToWorldScaling.x()).pow(2.0)
+        val scaleCompensation = physShip.transform.shipToWorldScaling.x()
 
         // Damp rotation the player isn't controlling
         if (xRot == 0.0) torque.fma(-pitchRate * strength * 0.8 * scaleCompensation, right)
