@@ -92,7 +92,7 @@ object ModPackets {
         }
 
         OpenControlPanelPacket::class.registerClientHandler { packet ->
-            // Handlers run on the network thread; screens must be opened on the client thread
+            // Packets are executed on network thread, screens must be opened on client thread
             Minecraft.getInstance().execute {
                 Minecraft.getInstance().setScreen(ControlPanelScreen(packet.blocks))
             }
