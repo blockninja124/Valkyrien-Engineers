@@ -27,7 +27,12 @@ class ThrusterModule() : Module<ThrusterModule.ThrusterData>() {
         // (x = left, y = up, z = forward) -> model space, using forward_dir
         val modelInput = toModelSpace(master, input) ?: Vector3d()
 
-        val demand = Vector3d(modelInput)
+        // Is there a less ugly way to do this
+        val demand = Vector3d(
+            modelInput.x * activeThrusterCount(if (modelInput.x > 0.0) Direction.EAST else Direction.WEST),
+            modelInput.y * activeThrusterCount(if (modelInput.y > 0.0) Direction.UP else Direction.DOWN),
+            modelInput.z * activeThrusterCount(if (modelInput.z > 0.0) Direction.SOUTH else Direction.NORTH),
+        )
 
         if (master.dampeners) {
             val dampDemand = dampingDemand(physShip, physLevel.aerodynamicUtils.getAtmosphereForDimension(physLevel.dimension).third)
@@ -41,6 +46,9 @@ class ThrusterModule() : Module<ThrusterModule.ThrusterData>() {
 
         applyThrust(physShip, demand)
     }
+
+    private fun activeThrusterCount(dir: Direction): Int =
+        blocks.values.count { it.direction == dir && it.override == 0.0 }
 
     /**
      * Calculates the throttle needed to make the ships worldspace velocity 0 +
