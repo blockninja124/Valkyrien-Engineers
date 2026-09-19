@@ -34,23 +34,4 @@ class ShortThruster(properties: Properties) : DirectionalBlock(properties), Enti
         }
         return defaultBlockState().setValue(FACING, direction)
     }
-
-
-    override fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState, movedByPiston: Boolean) {
-        if (level !is ServerLevel) return
-        val ship = level.getLoadedShipManagingPos(pos) ?: return
-        MasterAttachment.getOrCreate(ship)
-    }
-
-    override fun onRemove(
-        state: BlockState,
-        level: Level,
-        pos: BlockPos,
-        newState: BlockState,
-        movedByPiston: Boolean
-    ) {
-        if (level !is ServerLevel) return
-        val ship = level.getLoadedShipManagingPos(pos) ?: return
-        MasterAttachment.getOrCreate(ship)
-    }
 }
