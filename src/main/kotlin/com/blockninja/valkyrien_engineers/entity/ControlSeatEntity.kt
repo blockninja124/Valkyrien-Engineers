@@ -6,6 +6,7 @@ import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket
 import com.blockninja.valkyrien_engineers.packets.ControlSeatMousePacket
 import com.blockninja.valkyrien_engineers.packets.RequestControlPanelPacket
 import com.blockninja.valkyrien_engineers.packets.ToggleDampenersPacket
+import net.minecraft.client.CameraType
 import net.minecraft.client.Minecraft
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.entity.Entity
@@ -50,6 +51,14 @@ class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entity
 
         val rollLeft = ModKeyBindings.rollLeft.isDown
         val rollRight = ModKeyBindings.rollRight.isDown
+
+        if (ModKeyBindings.backcam.consumeClick()) {
+            if (opts.cameraType == CameraType.FIRST_PERSON) {
+                opts.cameraType = CameraType.THIRD_PERSON_BACK
+            } else {
+                opts.cameraType = CameraType.FIRST_PERSON
+            }
+        }
 
         if (ModKeyBindings.dampeners.consumeClick()) {
             with(vsCore.simplePacketNetworking) {

@@ -50,6 +50,14 @@ object ModKeyBindings {
         CATEGORY
     )
 
+    val backcam = KeyMapping(
+        "key.$MOD_ID.backcam",
+        KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_V,
+        CATEGORY
+    )
+
     @JvmStatic
     fun register(event: RegisterKeyMappingsEvent) {
         event.register(rollLeft)
@@ -57,6 +65,7 @@ object ModKeyBindings {
         event.register(controlPanel)
         event.register(dampeners)
         event.register(freecam)
+        event.register(backcam)
     }
 
     @JvmStatic
