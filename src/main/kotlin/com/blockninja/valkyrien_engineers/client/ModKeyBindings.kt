@@ -42,6 +42,14 @@ object ModKeyBindings {
         CATEGORY
     )
 
+    val freecam = KeyMapping(
+        "key.$MOD_ID.freecam",
+        KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_LEFT_ALT,
+        CATEGORY
+    )
+
     @JvmStatic
     fun register(event: RegisterKeyMappingsEvent) {
         event.register(rollLeft)

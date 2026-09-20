@@ -1,5 +1,6 @@
 package com.blockninja.valkyrien_engineers.mixin;
 
+import com.blockninja.valkyrien_engineers.client.ModKeyBindings;
 import com.blockninja.valkyrien_engineers.entity.ControlSeatEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
@@ -17,7 +18,7 @@ public abstract class MixinEntity {
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     private void mymod$handlePassengerTurn(double yRot, double xRot, CallbackInfo ci) {
         if (this.getVehicle() instanceof ControlSeatEntity vehicle) {
-            if (Minecraft.getInstance().options.smoothCamera) return;
+            if (ModKeyBindings.INSTANCE.getFreecam().isDown()) return;
             vehicle.handlePassengerLook(yRot, xRot);
 
             ci.cancel();
