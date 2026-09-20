@@ -1,24 +1,18 @@
 package com.blockninja.valkyrien_engineers.entity
 
 import com.blockninja.valkyrien_engineers.client.ModKeyBindings
+import com.blockninja.valkyrien_engineers.client.ZoomStorage
 import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket
 import com.blockninja.valkyrien_engineers.packets.ControlSeatMousePacket
-import com.blockninja.valkyrien_engineers.packets.OpenControlPanelPacket
 import com.blockninja.valkyrien_engineers.packets.RequestControlPanelPacket
 import com.blockninja.valkyrien_engineers.packets.ToggleDampenersPacket
-import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.client.Minecraft
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.server.level.ServerLevel
-import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.level.Level
-import org.joml.Vector3d
 import org.joml.Vector3f
 import org.valkyrienskies.mod.common.config.VSKeyBindings
-import org.valkyrienskies.mod.common.getLoadedShipManagingPos
-import org.valkyrienskies.mod.common.playerWrapper
 import org.valkyrienskies.mod.common.vsCore
 
 class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entityType, level) {
@@ -86,6 +80,8 @@ class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entity
         with(vsCore.simplePacketNetworking) {
             ControlSeatInputPacket(Vector3f(), 0.0f, false).sendToServer()
         }
+
+        ZoomStorage.distance = 4.0
     }
 
     override fun defineSynchedData() {}

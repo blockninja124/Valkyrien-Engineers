@@ -20,7 +20,6 @@ import org.valkyrienskies.core.api.VsBeta
 @OptIn(VsBeta::class)
 @Mod(MOD_ID)
 class ValkyrienEngineers {
-
     init {
         val modEventBus = FMLJavaModLoadingContext.get().modEventBus
         val context = FMLJavaModLoadingContext.get()
@@ -31,6 +30,7 @@ class ValkyrienEngineers {
             modEventBus.addListener(ValkyrienEngineersClient.Companion::registerEntityRenderers)
             modEventBus.addListener(ModKeyBindings::register)
             MinecraftForge.EVENT_BUS.addListener(::onKeyPressedPre)
+            MinecraftForge.EVENT_BUS.addListener(ValkyrienEngineersClient.Companion::onScroll)
         }
 
         ModPackets.register()
