@@ -56,6 +56,7 @@ object ModKeyBindings {
         event.register(rollRight)
         event.register(controlPanel)
         event.register(dampeners)
+        event.register(freecam)
     }
 
     @JvmStatic
