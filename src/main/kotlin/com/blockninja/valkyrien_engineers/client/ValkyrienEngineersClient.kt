@@ -7,15 +7,13 @@ import net.minecraft.client.Minecraft
 import net.minecraftforge.client.event.EntityRenderersEvent
 import net.minecraftforge.client.event.InputEvent
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent
-import org.joml.Vector3d
-import org.valkyrienskies.core.api.ships.Ship
 import org.valkyrienskies.mod.client.EmptyRenderer
-import org.valkyrienskies.mod.common.getShipManagingPos
-import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 
 class ValkyrienEngineersClient {
     companion object {
+
         @JvmStatic
         fun clientInit(event: FMLClientSetupEvent) {
             // Put anything initialized on forge-side client here.
@@ -26,6 +24,7 @@ class ValkyrienEngineersClient {
             event.registerEntityRenderer(ModEntities.CONTROL_SEAT.get(), ::EmptyRenderer)
         }
 
+        // TODO: Make the 6 steps + 5 max render distance scale configurable
         @JvmStatic
         fun onScroll(event: InputEvent.MouseScrollingEvent) {
             val mc = Minecraft.getInstance()
@@ -35,13 +34,16 @@ class ValkyrienEngineersClient {
 
             if (!ModKeyBindings.freecam.isDown) return
 
-            val ship = mc.level.getShipManagingPos(vehicle.position()) ?: return
-
-            val shipDistance = max(getShipSize(ship), 4.0)
             // Don't go past render distance (ugly fog)
-            val targetDistance = min(shipDistance, (Minecraft.getInstance().options.renderDistance().get() * 16) - 10.toDouble())
+            // Also cap out at 6 render distance so we don't zoom out crazy far
+            val targetDistance = (min(Minecraft.getInstance().options.renderDistance().get(), 5) * 16.0) - 10.0
 
-            ZoomStorage.distance = (ZoomStorage.distance - event.scrollDelta).coerceIn(0.0, targetDistance)
+            // 6 scroll steps to go from min to max
+            // Moves slower at close-quarters, faster as you get really zoomed out
+            val steps = 6.0
+            val factor = (targetDistance / 4.0).pow(1.0 / steps)
+            ZoomStorage.distance = (ZoomStorage.distance * factor.pow(-event.scrollDelta))
+                .coerceIn(4.0, targetDistance)
 
             // Auto-toggle between first and third person
             if (ZoomStorage.distance == 0.0 && (mc.options.cameraType != CameraType.FIRST_PERSON)) {
@@ -53,19 +55,6 @@ class ValkyrienEngineersClient {
 
             // Stop hotbar
             event.isCanceled = true
-        }
-
-        private fun getShipSize(ship: Ship): Double {
-            val aabb = ship.shipAABB ?: return 1.0
-
-            // Get the biggest axis of the AABB
-            val halfExtent = aabb.extent(Vector3d())
-            val size = 2.0 * max(
-                halfExtent.x,
-                max(halfExtent.y, halfExtent.z)
-            )
-
-            return size
         }
     }
 }
