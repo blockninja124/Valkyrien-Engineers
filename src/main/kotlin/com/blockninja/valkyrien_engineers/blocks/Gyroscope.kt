@@ -14,4 +14,12 @@ import org.valkyrienskies.mod.common.getLoadedShipManagingPos
 class Gyroscope: Block(Properties.of()), EntityBlock {
     override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity =
         GyroscopeBlockEntity(pos, state)
+
+    override fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState, movedByPiston: Boolean) {
+        val level = level as? ServerLevel ?: return
+        val ship = level.getLoadedShipManagingPos(pos) ?: return
+        ship.dragController?.disableDrag()
+        ship.dragController?.disableRotDrag()
+        ship.dragController?.disableLift()
+    }
 }
