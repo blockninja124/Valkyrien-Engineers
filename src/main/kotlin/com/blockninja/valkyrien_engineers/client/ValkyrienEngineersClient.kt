@@ -1,7 +1,7 @@
 package com.blockninja.valkyrien_engineers.client
 
 import com.blockninja.valkyrien_engineers.ModEntities
-import com.blockninja.valkyrien_engineers.entity.ControlSeatEntity
+import com.blockninja.valkyrien_engineers.entities.ControlSeatEntity
 import net.minecraft.client.CameraType
 import net.minecraft.client.Minecraft
 import net.minecraftforge.client.event.EntityRenderersEvent

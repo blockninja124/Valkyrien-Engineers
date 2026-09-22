@@ -1,7 +1,7 @@
 package com.blockninja.valkyrien_engineers.mixin;
 
 import com.blockninja.valkyrien_engineers.client.ModKeyBindings;
-import com.blockninja.valkyrien_engineers.entity.ControlSeatEntity;
+import com.blockninja.valkyrien_engineers.entities.ControlSeatEntity;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;

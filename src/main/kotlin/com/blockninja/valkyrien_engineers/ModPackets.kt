@@ -2,7 +2,7 @@ package com.blockninja.valkyrien_engineers
 
 import com.blockninja.valkyrien_engineers.blockentity.UpdatedFromControlPanel
 import com.blockninja.valkyrien_engineers.client.screen.ControlPanelScreen
-import com.blockninja.valkyrien_engineers.entity.ControlSeatEntity
+import com.blockninja.valkyrien_engineers.entities.ControlSeatEntity
 import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket
 import com.blockninja.valkyrien_engineers.packets.ControlSeatMousePacket
 import com.blockninja.valkyrien_engineers.packets.OpenControlPanelPacket
@@ -14,7 +14,6 @@ import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
-import net.minecraft.world.InteractionResult
 import org.joml.Vector3d
 import org.valkyrienskies.core.api.ships.LoadedServerShip
 import org.valkyrienskies.mod.common.getLoadedShipManagingPos

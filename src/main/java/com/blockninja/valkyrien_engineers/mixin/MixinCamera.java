@@ -1,7 +1,7 @@
 package com.blockninja.valkyrien_engineers.mixin;
 
 import com.blockninja.valkyrien_engineers.client.ZoomStorage;
-import com.blockninja.valkyrien_engineers.entity.ControlSeatEntity;
+import com.blockninja.valkyrien_engineers.entities.ControlSeatEntity;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Camera;

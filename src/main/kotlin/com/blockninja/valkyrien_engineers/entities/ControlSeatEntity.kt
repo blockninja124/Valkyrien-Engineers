@@ -1,4 +1,4 @@
-package com.blockninja.valkyrien_engineers.entity
+package com.blockninja.valkyrien_engineers.entities
 
 import com.blockninja.valkyrien_engineers.client.ModKeyBindings
 import com.blockninja.valkyrien_engineers.client.ZoomStorage
