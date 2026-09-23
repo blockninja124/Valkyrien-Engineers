@@ -14,6 +14,7 @@ import org.valkyrienskies.mod.api.toJOML
 import org.valkyrienskies.mod.api.toMinecraft
 import org.valkyrienskies.mod.common.getShipsIntersecting
 import org.valkyrienskies.mod.common.isBlockInShipyard
+import org.valkyrienskies.mod.common.util.toDoubles
 import org.valkyrienskies.mod.common.world.clipIncludeShips
 
 class Anchor: Block(Properties.of()) {
@@ -62,7 +63,10 @@ class Anchor: Block(Properties.of()) {
 
             if (mode == AnchorMode.GLOBAL) {
                 val pos = cast.blockPos.offset(cast.direction.normal)
-                val location = pos.center
+                var location = pos.center
+                if (player.isShiftKeyDown) {
+                    location = location.subtract(cast.direction.normal.toDoubles().scale(0.5))
+                }
                 val rotation = Quaterniond()
                 return PlacementResult(pos, location, rotation)
             }
