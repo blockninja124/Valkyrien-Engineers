@@ -1,23 +1,25 @@
-package com.blockninja.valkyrien_engineers.blockentity
+package com.blockninja.valkyrien_engineers.blockentities
 
 import com.blockninja.valkyrien_engineers.ModBlockEntities
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
-import com.blockninja.valkyrien_engineers.ships.modules.GyroModule
+import com.blockninja.valkyrien_engineers.ships.modules.ThrusterModule
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.level.block.DirectionalBlock
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
 import org.valkyrienskies.mod.common.getLoadedShipManagingPos
 
-class GyroscopeBlockEntity(pos: BlockPos, state: BlockState) :
-    BlockEntity(ModBlockEntities.GYROSCOPE.get(), pos, state), UpdatedFromControlPanel<GyroModule.GyroData> {
+class ShortThrusterBlockEntity(pos: BlockPos, state: BlockState) :
+    BlockEntity(ModBlockEntities.SHORT_THRUSTER.get(), pos, state), UpdatedFromControlPanel<ThrusterModule.ThrusterData> {
 
-    private val module: GyroModule?
+    private val module: ThrusterModule?
         get() {
             val level = this.level as? ServerLevel ?: return null
             val ship = level.getLoadedShipManagingPos(blockPos) ?: return null
-            return MasterAttachment.getOrCreate(ship).gyroscopes
+            return MasterAttachment.getOrCreate(ship).thrusters
         }
 
     var name: String = ""
@@ -26,36 +28,46 @@ class GyroscopeBlockEntity(pos: BlockPos, state: BlockState) :
             onDataChanged()
         }
 
-    var strength: Int = 100
+    var override: Double = 0.0
         set(value) {
             field = value
             onDataChanged()
         }
 
+    val thrustDirection: Direction
+        get() = blockState.getValue(DirectionalBlock.FACING).opposite
+
     override fun onLoad() {
         super.onLoad()
+
         if (level is ServerLevel && name.isEmpty()) {
-            name = module?.nextName() ?: ""
+            name = module?.nextName(thrustDirection) ?: ""
         }
         onDataChanged()
     }
 
+    override fun setBlockState(state: BlockState) {
+        super.setBlockState(state)
+
+        // We got rotated, idiot
+        onDataChanged()
+    }
+
     override fun setRemoved() {
-        // Both block breaking and chunk unloading
         module?.blocks?.remove(blockPos.asLong())
         super.setRemoved()
     }
 
     fun onDataChanged() {
         setChanged()
-        module?.blocks[blockPos.asLong()] = GyroModule.GyroData(name, strength)
+        module?.blocks[blockPos.asLong()] =
+            ThrusterModule.ThrusterData(name, thrustDirection, override)
     }
 
     override fun saveAdditional(tag: CompoundTag) {
         super.saveAdditional(tag)
-
         tag.putString("name", name)
-        tag.putInt("strength", strength)
+        tag.putDouble("override", override)
     }
 
     override fun load(tag: CompoundTag) {
@@ -64,13 +76,13 @@ class GyroscopeBlockEntity(pos: BlockPos, state: BlockState) :
         if (tag.contains("name")) {
             name = tag.getString("name")
         }
-        if (tag.contains("strength")) {
-            strength = tag.getInt("strength")
+        if (tag.contains("override")) {
+            override = tag.getDouble("override")
         }
     }
 
-    override fun updateFrom(newData: GyroModule.GyroData) {
+    override fun updateFrom(newData: ThrusterModule.ThrusterData) {
         name = newData.name
-        strength = newData.strength
+        override = newData.override
     }
 }

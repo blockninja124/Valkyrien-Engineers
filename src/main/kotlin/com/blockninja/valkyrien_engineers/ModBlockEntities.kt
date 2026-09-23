@@ -1,8 +1,8 @@
 package com.blockninja.valkyrien_engineers
 
 import com.blockninja.valkyrien_engineers.ValkyrienEngineers.Companion.MOD_ID
-import com.blockninja.valkyrien_engineers.blockentity.GyroscopeBlockEntity
-import com.blockninja.valkyrien_engineers.blockentity.ShortThrusterBlockEntity
+import com.blockninja.valkyrien_engineers.blockentities.GyroscopeBlockEntity
+import com.blockninja.valkyrien_engineers.blockentities.ShortThrusterBlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext
 import net.minecraftforge.registries.DeferredRegister

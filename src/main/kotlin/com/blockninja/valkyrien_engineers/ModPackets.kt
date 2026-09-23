@@ -1,6 +1,6 @@
 package com.blockninja.valkyrien_engineers
 
-import com.blockninja.valkyrien_engineers.blockentity.UpdatedFromControlPanel
+import com.blockninja.valkyrien_engineers.blockentities.UpdatedFromControlPanel
 import com.blockninja.valkyrien_engineers.client.screen.ControlPanelScreen
 import com.blockninja.valkyrien_engineers.entities.ControlSeatEntity
 import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket

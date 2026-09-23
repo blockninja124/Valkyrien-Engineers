@@ -1,7 +1,6 @@
-package com.blockninja.valkyrien_engineers.blockentity
+package com.blockninja.valkyrien_engineers.blockentities
 
 import com.blockninja.valkyrien_engineers.ships.modules.Module
-import kotlin.reflect.KClass
 
 interface UpdatedFromControlPanel<T : Module.BaseData> {
     fun updateFrom(newData: T)
