@@ -2,7 +2,6 @@ package com.blockninja.valkyrien_engineers.ships.modules
 
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.core.Direction
-import org.joml.Matrix3d
 import org.joml.Matrix4d
 import org.joml.Vector3d
 import org.joml.Vector3dc
@@ -10,7 +9,6 @@ import org.valkyrienskies.core.api.VsBeta
 import org.valkyrienskies.core.api.ships.PhysShip
 import org.valkyrienskies.core.api.util.PhysTickOnly
 import org.valkyrienskies.core.api.world.PhysLevel
-import kotlin.math.pow
 
 @OptIn(VsBeta::class)
 class GyroModule() : Module<GyroModule.GyroData>() {
@@ -54,22 +52,36 @@ class GyroModule() : Module<GyroModule.GyroData>() {
         //println(rollRate)
         //println("---")
 
-        val strength = blocks.values.sumOf { data -> (data.strength * 1000) }
-
-        val torque = Vector3d(up).mul(-yRot * strength)
-            .fma(xRot * strength, right)
-            .fma(-roll * strength * 0.8, forward)
-
-        val yawAxis = forward.cross(right, Vector3d())
+        // Max torque the gyros can output
+        val maxTorque = blocks.values.sumOf { data -> (data.strength * 10000) }.toDouble()
+        if (maxTorque <= 0.0) return
 
         val scaleCompensation = physShip.transform.shipToWorldScaling.x()
 
-        // Damp rotation the player isn't controlling
-        if (xRot == 0.0) torque.fma(-pitchRate * strength * 0.8 * scaleCompensation, right)
-        if (yRot == 0.0) torque.fma(yawRate * strength * 0.8 * scaleCompensation, yawAxis)
-        if (roll == 0.0) torque.fma(-rollRate * strength * 0.8 * scaleCompensation, forward)
+        // Mouse input controls target turn rate. When mouse stops, target is 0, and gyro slows down
+        val targetPitch =  xRot * MOUSE_SPIN_RATE
+        val targetYaw   = -yRot * MOUSE_SPIN_RATE
+        val targetRoll  = -roll * ROLL_RATE
+
+        // Angular acceleration needed to reach the target rate within RESPONSE_TIME
+        val angularAccel = Vector3d(right).mul((targetPitch - pitchRate * scaleCompensation) / RESPONSE_TIME)
+            .fma((targetYaw - yawRate * scaleCompensation) / RESPONSE_TIME, up)
+            .fma((targetRoll - rollRate * scaleCompensation) / RESPONSE_TIME, forward)
+
+        // Scale by inertia so the response feels the same regardless of ship size, limited by gyro strength
+        val torque = physShip.momentOfInertia.transform(angularAccel, Vector3d())
+        if (torque.length() > maxTorque) torque.normalize(maxTorque)
 
         physShip.applyModelTorque(torque)
+    }
+
+    companion object {
+        // Mouse moved x pixels per tick -> radians per second. Vanilla has 0.15 degrees per pixel, so we do the same
+        private val MOUSE_SPIN_RATE = Math.toRadians(0.15) * 20.0
+        // Radians per second of roll when roll is active (roll is on/off, no pixel amounts, so it needs to be a bit stronger than the mouse)
+        private const val ROLL_RATE = 2.0
+        // Idk, does something
+        private const val RESPONSE_TIME = 0.08
     }
 
     override fun nextName(dir: Direction?): String {

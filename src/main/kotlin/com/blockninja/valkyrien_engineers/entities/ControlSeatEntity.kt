@@ -35,7 +35,10 @@ class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entity
             return
         }
 
-        if (level().isClientSide) sendDrivingPacket()
+        if (level().isClientSide) {
+            sendDrivingPacket()
+            sendMousePacket()
+        }
     }
 
     private fun sendDrivingPacket() {
@@ -100,11 +103,24 @@ class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entity
     override fun addAdditionalSaveData(p0: CompoundTag) {}
 
     // Only updated/stored in client
-    var xRotOld = 0.0
-    var yRotOld = 0.0
+    private var mouseDX = 0.0
+    private var mouseDY = 0.0
+    private var xRotOld = 0.0
+    private var yRotOld = 0.0
 
-    // Called from client side
-    fun handlePassengerLook(yRot: Double, xRot: Double) {
+    // Called from client side every frame with the raw mouse movement (pixels)
+    fun accumulateMouse(dx: Double, dy: Double) {
+        mouseDX += dx
+        mouseDY += dy
+    }
+
+    // Sends the total mouse movement from the whole tick, so it doesn't depend on fps
+    private fun sendMousePacket() {
+        val xRot = mouseDY
+        val yRot = mouseDX
+        mouseDX = 0.0
+        mouseDY = 0.0
+
         // Save on packet spam
         if (xRot != xRotOld || yRot != yRotOld) {
             with(vsCore.simplePacketNetworking) {
@@ -113,6 +129,5 @@ class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entity
             xRotOld = xRot
             yRotOld = yRot
         }
-
     }
 }

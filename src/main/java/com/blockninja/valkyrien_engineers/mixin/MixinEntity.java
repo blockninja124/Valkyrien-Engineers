@@ -16,10 +16,9 @@ public abstract class MixinEntity {
 
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     private void mymod$handlePassengerTurn(double yRot, double xRot, CallbackInfo ci) {
-        if (this.getVehicle() instanceof ControlSeatEntity vehicle) {
+        if (this.getVehicle() instanceof ControlSeatEntity) {
             if (ModKeyBindings.INSTANCE.getFreecam().isDown()) return;
-            vehicle.handlePassengerLook(yRot, xRot);
-
+            // Mouse input is handled in MixinMouseHandler this mixin just stops the player head/camera from moving
             ci.cancel();
         }
     }
