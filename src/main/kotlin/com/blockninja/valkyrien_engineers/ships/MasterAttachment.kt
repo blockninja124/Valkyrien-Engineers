@@ -3,6 +3,7 @@ package com.blockninja.valkyrien_engineers.ships
 import com.blockninja.valkyrien_engineers.ships.modules.BatteryModule
 import com.blockninja.valkyrien_engineers.ships.modules.ControlBlockData
 import com.blockninja.valkyrien_engineers.ships.modules.GyroModule
+import com.blockninja.valkyrien_engineers.ships.modules.StationModule
 import com.blockninja.valkyrien_engineers.ships.modules.ThrusterModule
 import org.joml.Vector3d
 import org.joml.Vector3dc
@@ -19,6 +20,7 @@ class MasterAttachment: ShipPhysicsListener {
     val gyroscopes = GyroModule()
     val thrusters = ThrusterModule()
     val batteries = BatteryModule()
+    val station = StationModule()
 
     /**
      * The "forward direction" of the ship in model space
@@ -37,6 +39,7 @@ class MasterAttachment: ShipPhysicsListener {
         gyroscopes.physTick(this, physShip, physLevel)
         thrusters.physTick(this, physShip, physLevel)
         batteries.physTick(this, physShip, physLevel)
+        station.physTick(this, physShip, physLevel)
     }
 
     fun getControlBlocks(): Map<Long, ControlBlockData> {

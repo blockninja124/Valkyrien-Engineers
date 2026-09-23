@@ -1,23 +1,39 @@
 package com.blockninja.valkyrien_engineers.blocks
 
+import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import com.mojang.math.Axis
 import net.minecraft.core.BlockPos
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.util.RandomSource
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.ClipContext
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
 import org.joml.Quaterniond
 import org.valkyrienskies.mod.api.toJOML
 import org.valkyrienskies.mod.api.toMinecraft
+import org.valkyrienskies.mod.common.getLoadedShipManagingPos
 import org.valkyrienskies.mod.common.getShipsIntersecting
 import org.valkyrienskies.mod.common.isBlockInShipyard
 import org.valkyrienskies.mod.common.util.toDoubles
 import org.valkyrienskies.mod.common.world.clipIncludeShips
 
 class Anchor: Block(Properties.of()) {
+
+    override fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState, movedByPiston: Boolean) {
+        level.scheduleTick(pos, state.block, 2)
+    }
+
+    override fun tick(state: BlockState, level: ServerLevel, pos: BlockPos, random: RandomSource) {
+        if (level !is ServerLevel) return
+        val ship = level.getLoadedShipManagingPos(pos) ?: return
+        MasterAttachment.getOrCreate(ship).station.isStation = true
+    }
+
     enum class AnchorMode {
         FREE,
         GLOBAL,
