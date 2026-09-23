@@ -55,8 +55,11 @@ class Anchor: Block(Properties.of()) {
             }
 
             if (mode == AnchorMode.FREE) {
-                val pos = cast.blockPos
-                val location = cast.location
+                val pos = cast.blockPos.offset(cast.direction.normal)
+                var location = cast.location
+                if (player.isShiftKeyDown) {
+                    location = location.add(cast.direction.normal.toDoubles().scale(0.5))
+                }
                 val rotation = Quaterniond(Axis.YP.rotationDegrees(-player.yRot)).normalize()
                 return PlacementResult(pos, location, rotation)
             }
@@ -64,7 +67,7 @@ class Anchor: Block(Properties.of()) {
             if (mode == AnchorMode.GLOBAL) {
                 val pos = cast.blockPos.offset(cast.direction.normal)
                 var location = pos.center
-                if (player.isShiftKeyDown) {
+                if (!player.isShiftKeyDown) {
                     location = location.subtract(cast.direction.normal.toDoubles().scale(0.5))
                 }
                 val rotation = Quaterniond()
