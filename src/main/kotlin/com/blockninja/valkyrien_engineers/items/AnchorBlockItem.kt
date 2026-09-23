@@ -86,7 +86,7 @@ class AnchorBlockItem: BlockItem(ModBlocks.ANCHOR.get(), Properties()) {
         val newTransform = vsCore.newBodyTransform(
             placement.location.toJOML(),
             placement.rotation,
-            Vector3d(1.0, 1.0, 1.0),
+            Vector3d(0.999, 0.999, 0.999),
             centerPos.center.toJOML(),
             )
         serverShip.isStatic = true
