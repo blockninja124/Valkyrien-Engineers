@@ -3,10 +3,12 @@ package com.blockninja.valkyrien_engineers
 import com.blockninja.valkyrien_engineers.blockentities.UpdatedFromControlPanel
 import com.blockninja.valkyrien_engineers.client.screen.ControlPanelScreen
 import com.blockninja.valkyrien_engineers.entities.ControlSeatEntity
+import com.blockninja.valkyrien_engineers.items.AnchorBlockItem
 import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket
 import com.blockninja.valkyrien_engineers.packets.ControlSeatMousePacket
 import com.blockninja.valkyrien_engineers.packets.OpenControlPanelPacket
 import com.blockninja.valkyrien_engineers.packets.RequestControlPanelPacket
+import com.blockninja.valkyrien_engineers.packets.SetAnchorModePacket
 import com.blockninja.valkyrien_engineers.packets.ToggleDampenersPacket
 import com.blockninja.valkyrien_engineers.packets.UpdateBlockEntityFromControlPanelPacket
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
@@ -14,6 +16,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.InteractionHand
 import org.joml.Vector3d
 import org.valkyrienskies.core.api.ships.LoadedServerShip
 import org.valkyrienskies.mod.common.getLoadedShipManagingPos
@@ -31,6 +34,7 @@ object ModPackets {
         UpdateBlockEntityFromControlPanelPacket::class.register()
         ToggleDampenersPacket::class.register()
         RequestControlPanelPacket::class.register()
+        SetAnchorModePacket::class.register()
     }
 
     fun registerHandlers() = with(vsCore.simplePacketNetworking) {
@@ -112,6 +116,14 @@ object ModPackets {
                     be.updateFromUnsafe(packet.newData)
                 }
             }
+        }
+
+        SetAnchorModePacket::class.registerServerHandler { packet, iPlayer ->
+            val player = (iPlayer as MinecraftPlayer).player as ServerPlayer
+
+            if (player.mainHandItem.item !is AnchorBlockItem) return@registerServerHandler
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, AnchorBlockItem.setMode(player.mainHandItem, packet.newMode))
         }
     }
 }

@@ -1,7 +1,73 @@
 package com.blockninja.valkyrien_engineers.blocks
 
+import com.mojang.math.Axis
+import net.minecraft.core.BlockPos
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.level.ClipContext
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.phys.AABB
+import net.minecraft.world.phys.HitResult
+import net.minecraft.world.phys.Vec3
+import org.joml.Quaterniond
+import org.valkyrienskies.mod.api.toJOML
+import org.valkyrienskies.mod.api.toMinecraft
+import org.valkyrienskies.mod.common.getShipsIntersecting
+import org.valkyrienskies.mod.common.isBlockInShipyard
+import org.valkyrienskies.mod.common.world.clipIncludeShips
 
 class Anchor: Block(Properties.of()) {
+    enum class AnchorMode {
+        FREE,
+        GLOBAL,
+        PROXIMITY
+    }
 
+    data class PlacementResult(val blockPos: BlockPos, val location: Vec3, val rotation: Quaterniond)
+
+    companion object {
+        fun getPlacement(level: Level, player: Player, mode: AnchorMode, pt: Float = 1.0f): PlacementResult? {
+            var mode = mode
+            val cast = level.clipIncludeShips(
+                ClipContext(
+                    player.getEyePosition(pt),
+                    player.getEyePosition(pt).add(player.getViewVector(pt).scale(player.blockReach)),
+                    ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE,
+                    player
+                )
+            )
+            if (level.isBlockInShipyard(cast.blockPos)) return null
+            if (cast.type != HitResult.Type.BLOCK) return null
+
+            if (mode == AnchorMode.PROXIMITY) {
+                val ships = level.getShipsIntersecting(AABB(cast.blockPos).inflate(5.0))
+                val ship = ships.minByOrNull { it.transform.positionInWorld.distance(cast.location.toJOML()) }
+                if (ship != null) {
+                    val shipyardPos = BlockPos.containing(ship.worldToShip.transformPosition(cast.location.toJOML()).toMinecraft())
+                    val shipyardLocation = shipyardPos.center
+                    val rotation = ship.transform.shipToWorldRotation
+                    return PlacementResult(shipyardPos, shipyardLocation, Quaterniond(rotation))
+                }
+                // Defer to FREE mode if there's no ships nearby
+                mode = AnchorMode.FREE
+            }
+
+            if (mode == AnchorMode.FREE) {
+                val pos = cast.blockPos
+                val location = cast.location
+                val rotation = Quaterniond(Axis.YP.rotationDegrees(-player.yRot)).normalize()
+                return PlacementResult(pos, location, rotation)
+            }
+
+            if (mode == AnchorMode.GLOBAL) {
+                val pos = cast.blockPos.offset(cast.direction.normal)
+                val location = pos.center
+                val rotation = Quaterniond()
+                return PlacementResult(pos, location, rotation)
+            }
+
+            return null
+        }
+    }
 }

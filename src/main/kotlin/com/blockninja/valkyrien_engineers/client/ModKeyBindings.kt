@@ -54,7 +54,15 @@ object ModKeyBindings {
         "key.$MOD_ID.backcam",
         KeyConflictContext.IN_GAME,
         InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_V,
+        GLFW.GLFW_KEY_ESCAPE,
+        CATEGORY
+    )
+
+    val anchor_mode = KeyMapping(
+        "key.$MOD_ID.anchor_mode",
+        KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_G,
         CATEGORY
     )
 
@@ -66,6 +74,7 @@ object ModKeyBindings {
         event.register(dampeners)
         event.register(freecam)
         event.register(backcam)
+        event.register(anchor_mode)
     }
 
     @JvmStatic

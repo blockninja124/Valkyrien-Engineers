@@ -4,13 +4,15 @@
   "key.valkyrien_engineers.roll_left": "Roll Left",
   "key.valkyrien_engineers.roll_right": "Roll Right",
   "key.valkyrien_engineers.control_panel": "Open control panel",
-  "key.valkyrien_engineers.dampeners": "Toggle Dampeners",
+  "key.valkyrien_engineers.dampeners": "Toggle dampeners",
   "key.valkyrien_engineers.freecam": "Move camera freely",
   "key.valkyrien_engineers.backcam": "Toggle third person",
+  "key.valkyrien_engineers.anchor_mode": "Cycle anchor mode",
   "block.valkyrien_engineers.control_seat": "Control Seat",
   "block.valkyrien_engineers.thruster": "Thruster",
   "block.valkyrien_engineers.gyroscope": "Gyroscope",
   "block.valkyrien_engineers.battery": "Battery",
   "block.valkyrien_engineers.control_panel": "Control Panel",
+  "block.valkyrien_engineers.anchor": "Anchor",
   "screen.valkyrien_engineers.control_panel": "Control Panel"
 }

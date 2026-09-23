@@ -31,6 +31,7 @@ class ValkyrienEngineers {
             modEventBus.addListener(ModKeyBindings::register)
             MinecraftForge.EVENT_BUS.addListener(::onKeyPressedPre)
             MinecraftForge.EVENT_BUS.addListener(ValkyrienEngineersClient.Companion::onScroll)
+            MinecraftForge.EVENT_BUS.addListener(ValkyrienEngineersClient.Companion::onRenderLevel)
         }
 
         ModPackets.register()
