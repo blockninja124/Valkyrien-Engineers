@@ -1,8 +1,10 @@
-package com.blockninja.valkyrien_engineers.packets.screens
+package com.blockninja.valkyrien_engineers.packets.screens.c2s
 
+import com.blockninja.valkyrien_engineers.packets.screens.s2c.OpenControlPanelPacket
+import com.blockninja.valkyrien_engineers.packets.screens.s2c.OpenInfoScreenPacket
+import com.blockninja.valkyrien_engineers.packets.screens.s2c.OpenInventoryScreenPacket
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.server.level.ServerLevel
-import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.player.Player
 import org.joml.Vector3d
 import org.valkyrienskies.core.api.ships.LoadedServerShip
@@ -11,8 +13,6 @@ import org.valkyrienskies.core.impl.networking.simple.SimplePacket
 import org.valkyrienskies.mod.common.playerWrapper
 import org.valkyrienskies.mod.common.shipObjectWorld
 import org.valkyrienskies.mod.common.vsCore
-import kotlin.Int
-import kotlin.String
 import kotlin.math.roundToInt
 
 // Client -> Server

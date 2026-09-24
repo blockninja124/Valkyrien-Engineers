@@ -5,8 +5,7 @@ import com.blockninja.valkyrien_engineers.client.ZoomStorage
 import com.blockninja.valkyrien_engineers.packets.controls.ControlSeatInputPacket
 import com.blockninja.valkyrien_engineers.packets.controls.ControlSeatMousePacket
 import com.blockninja.valkyrien_engineers.packets.controls.ToggleDampenersPacket
-import com.blockninja.valkyrien_engineers.packets.screens.RequestTriScreenPacket
-import com.mojang.realmsclient.client.Request
+import com.blockninja.valkyrien_engineers.packets.screens.c2s.RequestTriScreenPacket
 import net.minecraft.client.CameraType
 import net.minecraft.client.Minecraft
 import net.minecraft.nbt.CompoundTag

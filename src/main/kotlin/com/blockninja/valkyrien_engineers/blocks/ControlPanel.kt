@@ -1,8 +1,6 @@
 package com.blockninja.valkyrien_engineers.blocks
 
-import com.blockninja.valkyrien_engineers.packets.screens.OpenControlPanelPacket
-import com.blockninja.valkyrien_engineers.packets.screens.RequestTriScreenPacket
-import com.blockninja.valkyrien_engineers.ships.MasterAttachment
+import com.blockninja.valkyrien_engineers.packets.screens.c2s.RequestTriScreenPacket
 import net.minecraft.core.Direction
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock
@@ -23,8 +21,6 @@ import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
 import org.valkyrienskies.mod.common.getLoadedShipManagingPos
-import org.valkyrienskies.mod.common.playerWrapper
-import org.valkyrienskies.mod.common.vsCore
 
 class ControlPanel() : FaceAttachedHorizontalDirectionalBlock(
     Properties.of().strength(1.0f, 120.0f).sound(SoundType.METAL).noCollission()

@@ -1,4 +1,4 @@
-package com.blockninja.valkyrien_engineers.packets.screens
+package com.blockninja.valkyrien_engineers.packets.screens.s2c
 
 import com.blockninja.valkyrien_engineers.ships.modules.ControlBlockData
 import org.valkyrienskies.core.api.ships.properties.ShipId

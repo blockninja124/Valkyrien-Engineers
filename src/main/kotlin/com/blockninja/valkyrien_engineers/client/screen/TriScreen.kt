@@ -1,6 +1,6 @@
 package com.blockninja.valkyrien_engineers.client.screen
 
-import com.blockninja.valkyrien_engineers.packets.screens.RequestTriScreenPacket
+import com.blockninja.valkyrien_engineers.packets.screens.c2s.RequestTriScreenPacket
 import gg.essential.elementa.ElementaVersion
 import gg.essential.elementa.WindowScreen
 import gg.essential.elementa.components.UIBlock
@@ -13,7 +13,6 @@ import gg.essential.elementa.constraints.SiblingConstraint
 import gg.essential.elementa.dsl.boundTo
 import gg.essential.elementa.dsl.childOf
 import gg.essential.elementa.dsl.constrain
-import gg.essential.elementa.dsl.minus
 import gg.essential.elementa.dsl.percent
 import gg.essential.elementa.dsl.pixels
 import gg.essential.elementa.dsl.plus
