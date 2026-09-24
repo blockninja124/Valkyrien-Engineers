@@ -2,13 +2,13 @@ package com.blockninja.valkyrien_engineers.ships.modules
 
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.core.Direction
-import org.joml.Matrix4d
 import org.joml.Vector3d
 import org.joml.Vector3dc
 import org.valkyrienskies.core.api.VsBeta
 import org.valkyrienskies.core.api.ships.PhysShip
 import org.valkyrienskies.core.api.util.PhysTickOnly
 import org.valkyrienskies.core.api.world.PhysLevel
+import kotlin.math.pow
 
 @OptIn(VsBeta::class)
 class GyroModule() : Module<GyroModule.GyroData>() {
@@ -38,11 +38,8 @@ class GyroModule() : Module<GyroModule.GyroData>() {
         if (right.lengthSquared() < 1e-6) return
         right = right.normalize(Vector3d())
 
-        val worldToShip = physShip.worldToShip
-        worldToShip.scale(1 / worldToShip.determinant(), Matrix4d())
-
         // The velocity of the ship in Model space axis
-        val omega = worldToShip.transformDirection(Vector3d(physShip.angularVelocity))
+        val omega = physShip.transform.shipToWorldRotation.transformInverse(Vector3d(physShip.angularVelocity))
         val pitchRate =  omega.dot(right)
         val yawRate   = -omega.dot(forward.cross(right, Vector3d()))
         val rollRate  =  omega.dot(forward)
@@ -56,7 +53,9 @@ class GyroModule() : Module<GyroModule.GyroData>() {
         val maxTorque = blocks.values.sumOf { data -> (data.strength * 10000) }.toDouble()
         if (maxTorque <= 0.0) return
 
-        val scaleCompensation = physShip.transform.shipToWorldScaling.x()
+        // momentOfInertia already has scale^5 applied, and applyModelTorque applies scale^5 again
+        val scale = physShip.transform.shipToWorldScaling.x()
+        val scaleCompensation = 1.0 / scale.pow(5.0)
 
         // Mouse input controls target turn rate. When mouse stops, target is 0, and gyro slows down
         val targetPitch =  xRot * MOUSE_SPIN_RATE
@@ -64,12 +63,12 @@ class GyroModule() : Module<GyroModule.GyroData>() {
         val targetRoll  = -roll * ROLL_RATE
 
         // Angular acceleration needed to reach the target rate within RESPONSE_TIME
-        val angularAccel = Vector3d(right).mul((targetPitch - pitchRate * scaleCompensation) / RESPONSE_TIME)
-            .fma((targetYaw - yawRate * scaleCompensation) / RESPONSE_TIME, up)
-            .fma((targetRoll - rollRate * scaleCompensation) / RESPONSE_TIME, forward)
+        val angularAccel = Vector3d(right).mul((targetPitch - pitchRate) / RESPONSE_TIME)
+            .fma((targetYaw - yawRate) / RESPONSE_TIME, up)
+            .fma((targetRoll - rollRate) / RESPONSE_TIME, forward)
 
         // Scale by inertia so the response feels the same regardless of ship size, limited by gyro strength
-        val torque = physShip.momentOfInertia.transform(angularAccel, Vector3d())
+        val torque = physShip.momentOfInertia.transform(angularAccel, Vector3d()).mul(scaleCompensation)
         if (torque.length() > maxTorque) torque.normalize(maxTorque)
 
         physShip.applyModelTorque(torque)
