@@ -15,6 +15,7 @@ import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
 import org.joml.Quaterniond
 import org.valkyrienskies.mod.api.toJOML
+import org.valkyrienskies.mod.api.toJOMLd
 import org.valkyrienskies.mod.api.toMinecraft
 import org.valkyrienskies.mod.common.getLoadedShipManagingPos
 import org.valkyrienskies.mod.common.getShipsIntersecting
@@ -61,7 +62,8 @@ class Anchor: Block(Properties.of()) {
                 val ships = level.getShipsIntersecting(AABB(cast.blockPos).inflate(5.0))
                 val ship = ships.minByOrNull { it.transform.positionInWorld.distance(cast.location.toJOML()) }
                 if (ship != null) {
-                    val shipyardPos = BlockPos.containing(ship.worldToShip.transformPosition(cast.location.toJOML()).toMinecraft())
+                    val biasedLocation = cast.location.toJOML().add(cast.direction.normal.toJOMLd().mul(0.1))
+                    val shipyardPos = BlockPos.containing(ship.worldToShip.transformPosition(biasedLocation).toMinecraft())
                     val shipyardLocation = shipyardPos.center
                     val rotation = ship.transform.shipToWorldRotation
                     return PlacementResult(shipyardPos, shipyardLocation, Quaterniond(rotation))
