@@ -4,9 +4,7 @@ import com.blockninja.valkyrien_engineers.ModBlocks
 import com.blockninja.valkyrien_engineers.blocks.Anchor
 import com.blockninja.valkyrien_engineers.blocks.Anchor.Companion.getPlacement
 import com.blockninja.valkyrien_engineers.client.ModKeyBindings
-import com.blockninja.valkyrien_engineers.packets.SetAnchorModePacket
-import com.mojang.math.Axis
-import gg.essential.elementa.components.ScrollComponent
+import com.blockninja.valkyrien_engineers.packets.controls.SetAnchorModePacket
 import net.minecraft.client.Minecraft
 import net.minecraft.core.Direction
 import net.minecraft.network.chat.Component
@@ -14,31 +12,20 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Entity
-import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.BlockPlaceContext
-import net.minecraft.world.level.ClipContext
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.block.Rotation.NONE
 import net.minecraft.world.phys.BlockHitResult
-import net.minecraft.world.phys.HitResult
-import org.joml.Quaterniond
 import org.joml.Vector3d
-import org.valkyrienskies.core.impl.shadow.cu
 import org.valkyrienskies.core.internal.ships.VsiServerShip
-import org.valkyrienskies.mod.common.ValkyrienSkiesMod
 import org.valkyrienskies.mod.common.dimensionId
 import org.valkyrienskies.mod.common.isBlockInShipyard
 import org.valkyrienskies.mod.common.shipObjectWorld
-import org.valkyrienskies.mod.common.shipWorldNullable
 import org.valkyrienskies.mod.common.util.toBlockPos
 import org.valkyrienskies.mod.common.util.toJOML
 import org.valkyrienskies.mod.common.vsCore
-import org.valkyrienskies.mod.common.world.clipIncludeShips
-import org.valkyrienskies.mod.common.world.vanillaClip
 import org.valkyrienskies.mod.common.yRange
-import org.valkyrienskies.mod.util.relocateBlock
 
 class AnchorBlockItem: BlockItem(ModBlocks.ANCHOR.get(), Properties()) {
 

@@ -3,7 +3,7 @@ package com.blockninja.valkyrien_engineers.client.screen
 import com.blockninja.valkyrien_engineers.ships.modules.VisibleInControlPanel
 import com.blockninja.valkyrien_engineers.client.screen.component.UIItem
 import com.blockninja.valkyrien_engineers.client.screen.component.UISlider
-import com.blockninja.valkyrien_engineers.packets.UpdateBlockEntityFromControlPanelPacket
+import com.blockninja.valkyrien_engineers.packets.screens.UpdateBlockEntityFromControlPanelPacket
 import com.blockninja.valkyrien_engineers.ships.modules.ControlBlockData
 import gg.essential.elementa.ElementaVersion
 import gg.essential.elementa.UIComponent
@@ -16,7 +16,9 @@ import gg.essential.elementa.components.input.UITextInput
 import gg.essential.elementa.components.inspector.Inspector
 import gg.essential.elementa.constraints.AspectConstraint
 import gg.essential.elementa.constraints.CenterConstraint
+import gg.essential.elementa.constraints.ChildBasedSizeConstraint
 import gg.essential.elementa.constraints.SiblingConstraint
+import gg.essential.elementa.dsl.boundTo
 import gg.essential.elementa.dsl.childOf
 import gg.essential.elementa.dsl.constrain
 import gg.essential.elementa.dsl.effect
@@ -28,23 +30,17 @@ import gg.essential.elementa.effects.OutlineEffect
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.registries.ForgeRegistries
+import org.valkyrienskies.core.api.ships.properties.ShipId
 import org.valkyrienskies.mod.common.vsCore
 import java.awt.Color
 import kotlin.collections.component1
 import kotlin.collections.component2
 
-class ControlPanelScreen(var blocks: Map<Long, ControlBlockData>) :
-    WindowScreen(ElementaVersion.V11, drawDefaultBackground = false), CloseMeScreen {
+class ControlPanelScreen(shipId: ShipId, val blocks: Map<Long, ControlBlockData>) : TriScreen(shipId) {
 
     val addedBlocks: MutableMap<UIBlock, ControlBlockData> = mutableMapOf()
 
-    val mainWindow = UIBlock(Color(33, 42, 49, 200)).constrain {
-        x = CenterConstraint()
-        y = CenterConstraint()
-        width = 90f.percent()
-        height = 90f.percent()
-    } childOf window
-
+    //region Block list
     val scrollBlock = UIBlock(Color(43, 52, 59, 200)).constrain {
         x = 3f.percent()
         y = SiblingConstraint() + 5.percent()
@@ -87,7 +83,9 @@ class ControlPanelScreen(var blocks: Map<Long, ControlBlockData>) :
         width = 100.percent()
         height = 10.percent()
     } childOf scrollbarBackground
+    //endregion
 
+    //region Block info
     val middleBlock = UIBlock(Color(43, 52, 59, 200)).constrain {
         x = SiblingConstraint() + 3f.percent()
         y = 5.percent()
@@ -115,11 +113,7 @@ class ControlPanelScreen(var blocks: Map<Long, ControlBlockData>) :
         width = 100.percent()
         height = 10.percent()
     } childOf middleScrollbarBackground
-
-    val inspec = Inspector(window).constrain {
-        x = 10.pixels(true)
-        y = 10.pixels(true)
-    } childOf window
+    //endregion
 
     /**
      * Which block in the scroll container is the user selecting.
@@ -131,6 +125,8 @@ class ControlPanelScreen(var blocks: Map<Long, ControlBlockData>) :
     init {
 
         setupBlocks()
+
+
 
         searchBox.onMouseClick { searchBoxTextInput.grabWindowFocus() }
 

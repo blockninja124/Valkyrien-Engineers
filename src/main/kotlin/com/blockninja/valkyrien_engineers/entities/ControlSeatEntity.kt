@@ -2,10 +2,11 @@ package com.blockninja.valkyrien_engineers.entities
 
 import com.blockninja.valkyrien_engineers.client.ModKeyBindings
 import com.blockninja.valkyrien_engineers.client.ZoomStorage
-import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket
-import com.blockninja.valkyrien_engineers.packets.ControlSeatMousePacket
-import com.blockninja.valkyrien_engineers.packets.RequestControlPanelPacket
-import com.blockninja.valkyrien_engineers.packets.ToggleDampenersPacket
+import com.blockninja.valkyrien_engineers.packets.controls.ControlSeatInputPacket
+import com.blockninja.valkyrien_engineers.packets.controls.ControlSeatMousePacket
+import com.blockninja.valkyrien_engineers.packets.controls.ToggleDampenersPacket
+import com.blockninja.valkyrien_engineers.packets.screens.RequestTriScreenPacket
+import com.mojang.realmsclient.client.Request
 import net.minecraft.client.CameraType
 import net.minecraft.client.Minecraft
 import net.minecraft.nbt.CompoundTag
@@ -14,6 +15,7 @@ import net.minecraft.world.entity.EntityType
 import net.minecraft.world.level.Level
 import org.joml.Vector3f
 import org.valkyrienskies.mod.common.config.VSKeyBindings
+import org.valkyrienskies.mod.common.getShipManagingPos
 import org.valkyrienskies.mod.common.vsCore
 
 class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entityType, level) {
@@ -71,7 +73,7 @@ class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entity
 
         if (ModKeyBindings.controlPanel.consumeClick()) {
             with(vsCore.simplePacketNetworking) {
-                RequestControlPanelPacket().sendToServer()
+                RequestTriScreenPacket(RequestTriScreenPacket.TriScreenType.CONTROL, level().getShipManagingPos(blockPosition())?.id ?: -1).sendToServer()
             }
         }
 

@@ -1,8 +1,6 @@
-package com.blockninja.valkyrien_engineers.packets
+package com.blockninja.valkyrien_engineers.packets.controls
 
 import com.blockninja.valkyrien_engineers.blocks.Anchor
-import com.blockninja.valkyrien_engineers.ships.modules.ControlBlockData
-import net.minecraft.core.BlockPos
 import org.valkyrienskies.core.impl.networking.simple.SimplePacket
 
 // Client -> Server

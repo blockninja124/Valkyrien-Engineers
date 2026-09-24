@@ -1,6 +1,7 @@
 package com.blockninja.valkyrien_engineers.blocks
 
-import com.blockninja.valkyrien_engineers.packets.OpenControlPanelPacket
+import com.blockninja.valkyrien_engineers.packets.screens.OpenControlPanelPacket
+import com.blockninja.valkyrien_engineers.packets.screens.RequestTriScreenPacket
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.core.Direction
 import net.minecraft.world.level.block.Block
@@ -21,8 +22,6 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
-import net.minecraftforge.api.distmarker.Dist
-import net.minecraftforge.fml.DistExecutor
 import org.valkyrienskies.mod.common.getLoadedShipManagingPos
 import org.valkyrienskies.mod.common.playerWrapper
 import org.valkyrienskies.mod.common.vsCore
@@ -77,10 +76,7 @@ class ControlPanel() : FaceAttachedHorizontalDirectionalBlock(
         if (level !is ServerLevel) return InteractionResult.SUCCESS
         val ship = level.getLoadedShipManagingPos(pos) ?: return InteractionResult.FAIL
 
-
-        with (vsCore.simplePacketNetworking) {
-            OpenControlPanelPacket(MasterAttachment.getOrCreate(ship).getControlBlocks()).sendToClient(player.playerWrapper)
-        }
+        RequestTriScreenPacket.openScreen(RequestTriScreenPacket.TriScreenType.CONTROL, ship, player)
 
         return InteractionResult.SUCCESS
     }

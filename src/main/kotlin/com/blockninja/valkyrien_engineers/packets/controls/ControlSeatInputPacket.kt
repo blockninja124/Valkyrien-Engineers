@@ -1,4 +1,4 @@
-package com.blockninja.valkyrien_engineers.packets
+package com.blockninja.valkyrien_engineers.packets.controls
 
 import org.joml.Vector3f
 import org.valkyrienskies.core.impl.networking.simple.SimplePacket

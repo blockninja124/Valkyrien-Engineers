@@ -2,15 +2,17 @@ package com.blockninja.valkyrien_engineers
 
 import com.blockninja.valkyrien_engineers.blockentities.UpdatedFromControlPanel
 import com.blockninja.valkyrien_engineers.client.screen.ControlPanelScreen
+import com.blockninja.valkyrien_engineers.client.screen.ShipInfoScreen
 import com.blockninja.valkyrien_engineers.entities.ControlSeatEntity
 import com.blockninja.valkyrien_engineers.items.AnchorBlockItem
-import com.blockninja.valkyrien_engineers.packets.ControlSeatInputPacket
-import com.blockninja.valkyrien_engineers.packets.ControlSeatMousePacket
-import com.blockninja.valkyrien_engineers.packets.OpenControlPanelPacket
-import com.blockninja.valkyrien_engineers.packets.RequestControlPanelPacket
-import com.blockninja.valkyrien_engineers.packets.SetAnchorModePacket
-import com.blockninja.valkyrien_engineers.packets.ToggleDampenersPacket
-import com.blockninja.valkyrien_engineers.packets.UpdateBlockEntityFromControlPanelPacket
+import com.blockninja.valkyrien_engineers.packets.controls.ControlSeatInputPacket
+import com.blockninja.valkyrien_engineers.packets.controls.ControlSeatMousePacket
+import com.blockninja.valkyrien_engineers.packets.screens.OpenControlPanelPacket
+import com.blockninja.valkyrien_engineers.packets.screens.RequestTriScreenPacket
+import com.blockninja.valkyrien_engineers.packets.controls.SetAnchorModePacket
+import com.blockninja.valkyrien_engineers.packets.controls.ToggleDampenersPacket
+import com.blockninja.valkyrien_engineers.packets.screens.OpenInfoScreenPacket
+import com.blockninja.valkyrien_engineers.packets.screens.UpdateBlockEntityFromControlPanelPacket
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
@@ -21,6 +23,7 @@ import org.joml.Vector3d
 import org.valkyrienskies.core.api.ships.LoadedServerShip
 import org.valkyrienskies.mod.common.getLoadedShipManagingPos
 import org.valkyrienskies.mod.common.playerWrapper
+import org.valkyrienskies.mod.common.shipObjectWorld
 import org.valkyrienskies.mod.common.toWorldCoordinates
 import org.valkyrienskies.mod.common.util.MinecraftPlayer
 import org.valkyrienskies.mod.common.vsCore
@@ -33,7 +36,8 @@ object ModPackets {
         OpenControlPanelPacket::class.register()
         UpdateBlockEntityFromControlPanelPacket::class.register()
         ToggleDampenersPacket::class.register()
-        RequestControlPanelPacket::class.register()
+        RequestTriScreenPacket::class.register()
+        OpenInfoScreenPacket::class.register()
         SetAnchorModePacket::class.register()
     }
 
@@ -80,24 +84,25 @@ object ModPackets {
             attachment.dampeners = !attachment.dampeners
         }
 
-        RequestControlPanelPacket::class.registerServerHandler { packet, iPlayer ->
+        RequestTriScreenPacket::class.registerServerHandler { packet, iPlayer ->
             val player = (iPlayer as MinecraftPlayer).player as ServerPlayer
-            val seat = player.vehicle as? ControlSeatEntity
-                ?: return@registerServerHandler
+            val level = player.level() as ServerLevel
 
-            val ship = seat.level().getLoadedShipManagingPos(seat.blockPosition()) as? LoadedServerShip
-                ?: return@registerServerHandler
+            // TODO: Check player is in range of ship
 
-            val attachment = MasterAttachment.getOrCreate(ship)
-            with (vsCore.simplePacketNetworking) {
-                OpenControlPanelPacket(attachment.getControlBlocks()).sendToClient(player.playerWrapper)
-            }
+            RequestTriScreenPacket.openScreen(packet.screen, packet.shipId, level, player)
         }
 
         OpenControlPanelPacket::class.registerClientHandler { packet ->
             // Packets are executed on network thread, screens must be opened on client thread
             Minecraft.getInstance().execute {
-                Minecraft.getInstance().setScreen(ControlPanelScreen(packet.blocks))
+                Minecraft.getInstance().setScreen(ControlPanelScreen(packet.shipId, packet.blocks))
+            }
+        }
+
+        OpenInfoScreenPacket::class.registerClientHandler { packet ->
+            Minecraft.getInstance().execute {
+                Minecraft.getInstance().setScreen(ShipInfoScreen(packet.shipId, packet.shipData))
             }
         }
 
