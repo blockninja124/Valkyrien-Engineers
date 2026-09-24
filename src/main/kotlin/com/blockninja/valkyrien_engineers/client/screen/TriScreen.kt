@@ -5,6 +5,7 @@ import gg.essential.elementa.ElementaVersion
 import gg.essential.elementa.WindowScreen
 import gg.essential.elementa.components.UIBlock
 import gg.essential.elementa.components.UIContainer
+import gg.essential.elementa.components.UIText
 import gg.essential.elementa.components.inspector.Inspector
 import gg.essential.elementa.constraints.CenterConstraint
 import gg.essential.elementa.constraints.ChildBasedSizeConstraint
@@ -12,8 +13,10 @@ import gg.essential.elementa.constraints.SiblingConstraint
 import gg.essential.elementa.dsl.boundTo
 import gg.essential.elementa.dsl.childOf
 import gg.essential.elementa.dsl.constrain
+import gg.essential.elementa.dsl.minus
 import gg.essential.elementa.dsl.percent
 import gg.essential.elementa.dsl.pixels
+import gg.essential.elementa.dsl.plus
 import net.minecraftforge.fml.loading.FMLEnvironment
 import org.valkyrienskies.core.api.ships.properties.ShipId
 import org.valkyrienskies.mod.common.vsCore
@@ -44,33 +47,51 @@ open class TriScreen(val shipId: ShipId) :
     } childOf window
 
     //region Top buttons
-    val buttonRow = UIContainer().constrain {
+    val buttonRow = UIBlock(Color(33, 42, 49, 200)).constrain {
         x = CenterConstraint()
         y = CenterConstraint()
-        width = ChildBasedSizeConstraint(2f)
+        width = ChildBasedSizeConstraint(2f) + 1.percent()
         height = 100.percent()
     } childOf topBar
 
-    val inventoryButton = UIBlock(Color(255, 0, 0)).constrain {
-        x = 2.percent()
+    val inventoryButton = UIBlock(Color(33, 42, 49, 100)).constrain {
+        x = 1.5.percent()
         y = CenterConstraint()
         width = 25.percent() boundTo topBar
-        height = 100.percent()
+        height = 80.percent()
     } childOf buttonRow
 
-    val controlButton = UIBlock(Color(255, 0, 0)).constrain {
+    val controlButton = UIBlock(Color(33, 42, 49, 100)).constrain {
         x = SiblingConstraint(2f)
         y = CenterConstraint()
         width = 25.percent() boundTo topBar
-        height = 100.percent()
+        height = 80.percent()
     } childOf buttonRow
 
-    val infoButton = UIBlock(Color(255, 0, 0)).constrain {
+    val infoButton = UIBlock(Color(33, 42, 49, 100)).constrain {
         x = SiblingConstraint(2f)
         y = CenterConstraint()
         width = 25.percent() boundTo topBar
-        height = 100.percent()
+        height = 80.percent()
     } childOf buttonRow
+
+    val inventoryText = UIText("Inventory", false).constrain {
+        x = CenterConstraint()
+        y = CenterConstraint() + 15.percent()
+        height = 100.percent()
+    } childOf inventoryButton
+
+    val controlText = UIText("Terminal", false).constrain {
+        x = CenterConstraint()
+        y = CenterConstraint() + 15.percent()
+        height = 100.percent()
+    } childOf controlButton
+
+    val infoText = UIText("Info", false).constrain {
+        x = CenterConstraint()
+        y = CenterConstraint() + 15.percent()
+        height = 100.percent()
+    } childOf infoButton
     //endregion
 
     init {
@@ -82,15 +103,15 @@ open class TriScreen(val shipId: ShipId) :
         }
 
         if (this is ControlPanelScreen) {
-            controlButton.setColor(Color(255, 255, 0))
+            controlButton.setColor(Color(53, 62, 69, 255))
         }
 
         if (this is ShipInfoScreen) {
-            infoButton.setColor(Color(255, 255, 0))
+            infoButton.setColor(Color(53, 62, 69, 255))
         }
 
         if (this is ShipInventoryScreen) {
-            inventoryButton.setColor(Color(255, 255, 0))
+            inventoryButton.setColor(Color(53, 62, 69, 255))
         }
 
         controlButton.onMouseClick {
