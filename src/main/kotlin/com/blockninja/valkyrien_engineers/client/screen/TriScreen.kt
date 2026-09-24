@@ -89,6 +89,10 @@ open class TriScreen(val shipId: ShipId) :
             infoButton.setColor(Color(255, 255, 0))
         }
 
+        if (this is ShipInventoryScreen) {
+            inventoryButton.setColor(Color(255, 255, 0))
+        }
+
         controlButton.onMouseClick {
             if (this@TriScreen is ControlPanelScreen) return@onMouseClick
             with (vsCore.simplePacketNetworking) {
@@ -97,8 +101,16 @@ open class TriScreen(val shipId: ShipId) :
         }
 
         infoButton.onMouseClick {
+            if (this@TriScreen is ShipInfoScreen) return@onMouseClick
             with (vsCore.simplePacketNetworking) {
                 RequestTriScreenPacket(RequestTriScreenPacket.TriScreenType.INFO, shipId).sendToServer()
+            }
+        }
+
+        inventoryButton.onMouseClick {
+            if (this@TriScreen is ShipInventoryScreen) return@onMouseClick
+            with (vsCore.simplePacketNetworking) {
+                RequestTriScreenPacket(RequestTriScreenPacket.TriScreenType.INVENTORY, shipId).sendToServer()
             }
         }
     }

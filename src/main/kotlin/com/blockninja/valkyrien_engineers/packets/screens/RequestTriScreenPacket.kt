@@ -60,6 +60,12 @@ data class RequestTriScreenPacket(
                     ).sendToClient(player.playerWrapper)
                 }
             }
+
+            if (screen == TriScreenType.INVENTORY) {
+                with (vsCore.simplePacketNetworking) {
+                    OpenInventoryScreenPacket(ship.id, false).sendToClient(player.playerWrapper)
+                }
+            }
         }
     }
 }

@@ -3,6 +3,7 @@ package com.blockninja.valkyrien_engineers
 import com.blockninja.valkyrien_engineers.blockentities.UpdatedFromControlPanel
 import com.blockninja.valkyrien_engineers.client.screen.ControlPanelScreen
 import com.blockninja.valkyrien_engineers.client.screen.ShipInfoScreen
+import com.blockninja.valkyrien_engineers.client.screen.ShipInventoryScreen
 import com.blockninja.valkyrien_engineers.entities.ControlSeatEntity
 import com.blockninja.valkyrien_engineers.items.AnchorBlockItem
 import com.blockninja.valkyrien_engineers.packets.controls.ControlSeatInputPacket
@@ -12,6 +13,7 @@ import com.blockninja.valkyrien_engineers.packets.screens.RequestTriScreenPacket
 import com.blockninja.valkyrien_engineers.packets.controls.SetAnchorModePacket
 import com.blockninja.valkyrien_engineers.packets.controls.ToggleDampenersPacket
 import com.blockninja.valkyrien_engineers.packets.screens.OpenInfoScreenPacket
+import com.blockninja.valkyrien_engineers.packets.screens.OpenInventoryScreenPacket
 import com.blockninja.valkyrien_engineers.packets.screens.UpdateBlockEntityFromControlPanelPacket
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
 import net.minecraft.client.Minecraft
@@ -38,6 +40,7 @@ object ModPackets {
         ToggleDampenersPacket::class.register()
         RequestTriScreenPacket::class.register()
         OpenInfoScreenPacket::class.register()
+        OpenInventoryScreenPacket::class.register()
         SetAnchorModePacket::class.register()
     }
 
@@ -103,6 +106,12 @@ object ModPackets {
         OpenInfoScreenPacket::class.registerClientHandler { packet ->
             Minecraft.getInstance().execute {
                 Minecraft.getInstance().setScreen(ShipInfoScreen(packet.shipId, packet.shipData))
+            }
+        }
+
+        OpenInventoryScreenPacket::class.registerClientHandler { packet ->
+            Minecraft.getInstance().execute {
+                Minecraft.getInstance().setScreen(ShipInventoryScreen(packet.shipId, packet.data))
             }
         }
 
