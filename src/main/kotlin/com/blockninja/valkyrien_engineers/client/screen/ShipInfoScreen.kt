@@ -1,5 +1,6 @@
 package com.blockninja.valkyrien_engineers.client.screen
 
+import com.blockninja.valkyrien_engineers.packets.screens.c2s.UpdateShipSlugPacket
 import com.blockninja.valkyrien_engineers.packets.screens.s2c.OpenInfoScreenPacket
 import gg.essential.elementa.components.UIBlock
 import gg.essential.elementa.components.UIText
@@ -11,6 +12,7 @@ import gg.essential.elementa.dsl.constrain
 import gg.essential.elementa.dsl.percent
 import gg.essential.elementa.dsl.pixels
 import org.valkyrienskies.core.api.ships.properties.ShipId
+import org.valkyrienskies.mod.common.vsCore
 import java.awt.Color
 
 class ShipInfoScreen(shipId: ShipId, val shipData: OpenInfoScreenPacket.ShipInfoData) : TriScreen(shipId) {
@@ -44,7 +46,9 @@ class ShipInfoScreen(shipId: ShipId, val shipData: OpenInfoScreenPacket.ShipInfo
         textInput.setText(shipData.slug)
 
         textInput.onKeyType { c, i ->
-            println(textInput.getText())
+            with(vsCore.simplePacketNetworking) {
+                UpdateShipSlugPacket(shipId, textInput.getText()).sendToServer()
+            }
         }
     }
 

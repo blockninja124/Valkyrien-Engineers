@@ -15,7 +15,9 @@ import com.blockninja.valkyrien_engineers.packets.controls.ToggleDampenersPacket
 import com.blockninja.valkyrien_engineers.packets.screens.s2c.OpenInfoScreenPacket
 import com.blockninja.valkyrien_engineers.packets.screens.s2c.OpenInventoryScreenPacket
 import com.blockninja.valkyrien_engineers.packets.screens.c2s.UpdateBlockEntityFromControlPanelPacket
+import com.blockninja.valkyrien_engineers.packets.screens.c2s.UpdateShipSlugPacket
 import com.blockninja.valkyrien_engineers.ships.MasterAttachment
+import com.mojang.brigadier.arguments.StringArgumentType
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerLevel
@@ -24,6 +26,7 @@ import net.minecraft.world.InteractionHand
 import org.joml.Vector3d
 import org.valkyrienskies.core.api.ships.LoadedServerShip
 import org.valkyrienskies.mod.common.getLoadedShipManagingPos
+import org.valkyrienskies.mod.common.shipObjectWorld
 import org.valkyrienskies.mod.common.toWorldCoordinates
 import org.valkyrienskies.mod.common.util.MinecraftPlayer
 import org.valkyrienskies.mod.common.vsCore
@@ -40,6 +43,7 @@ object ModPackets {
         OpenInfoScreenPacket::class.register()
         OpenInventoryScreenPacket::class.register()
         SetAnchorModePacket::class.register()
+        UpdateShipSlugPacket::class.register()
     }
 
     fun registerHandlers() = with(vsCore.simplePacketNetworking) {
@@ -127,6 +131,19 @@ object ModPackets {
                 if (be is UpdatedFromControlPanel<*>) {
                     be.updateFromUnsafe(packet.newData)
                 }
+            }
+        }
+
+        UpdateShipSlugPacket::class.registerServerHandler { packet, iPlayer ->
+            val player = (iPlayer as MinecraftPlayer).player as ServerPlayer
+            val level = player.level() as ServerLevel
+
+            // TODO: Check player is in range of ship
+            level.server.execute {
+                val ship = level.shipObjectWorld.loadedShips.getById(packet.shipId) ?: return@execute
+                val slug = StringArgumentType.escapeIfRequired(packet.newSlug)
+                if (slug.isEmpty()) return@execute
+                ship.slug = slug
             }
         }
 
