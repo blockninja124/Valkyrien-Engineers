@@ -66,6 +66,38 @@ object ModKeyBindings {
         CATEGORY
     )
 
+    val pitchUp = KeyMapping(
+        "key.$MOD_ID.pitch_up",
+        KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_UP,
+        CATEGORY
+    )
+
+    val pitchDown = KeyMapping(
+        "key.$MOD_ID.pitch_down",
+        KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_DOWN,
+        CATEGORY
+    )
+
+    val yawLeft = KeyMapping(
+        "key.$MOD_ID.yaw_left",
+        KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_LEFT,
+        CATEGORY
+    )
+
+    val yawRight = KeyMapping(
+        "key.$MOD_ID.yaw_right",
+        KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_RIGHT,
+        CATEGORY
+    )
+
     @JvmStatic
     fun register(event: RegisterKeyMappingsEvent) {
         event.register(rollLeft)
@@ -75,6 +107,10 @@ object ModKeyBindings {
         event.register(freecam)
         event.register(backcam)
         event.register(anchor_mode)
+        event.register(pitchUp)
+        event.register(pitchDown)
+        event.register(yawLeft)
+        event.register(yawRight)
     }
 
     @JvmStatic

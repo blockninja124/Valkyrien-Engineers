@@ -11,10 +11,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
-import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.level.Level
-import net.minecraft.world.phys.Vec3
-import org.joml.Vector3d
 import org.joml.Vector3f
 import org.valkyrienskies.mod.common.config.VSKeyBindings
 import org.valkyrienskies.mod.common.getShipManagingPos
@@ -46,7 +43,9 @@ class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entity
     }
 
     override fun kill() {
+        // This doesn't work every single time, not sure why
         with (vsCore.simplePacketNetworking) {
+            ControlSeatMousePacket(0.0, 0.0).sendToServer()
             ControlSeatInputPacket(Vector3f(), 0.0f, false).sendToServer()
         }
         super.kill()
@@ -127,10 +126,22 @@ class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entity
 
     // Sends the total mouse movement from the whole tick, so it doesn't depend on fps
     private fun sendMousePacket() {
-        val xRot = mouseDY
-        val yRot = mouseDX
+        var xRot = mouseDY
+        var yRot = mouseDX
         mouseDX = 0.0
         mouseDY = 0.0
+
+        val pitchUp = ModKeyBindings.pitchUp.isDown
+        val pitchDown = ModKeyBindings.pitchDown.isDown
+        if (pitchUp || pitchDown) {
+            xRot = if (pitchUp == pitchDown) 0.0 else if (pitchUp) -ARROW_PIXELS else ARROW_PIXELS
+        }
+
+        val yawLeft = ModKeyBindings.yawLeft.isDown
+        val yawRight = ModKeyBindings.yawRight.isDown
+        if (yawLeft || yawRight) {
+            yRot = if (yawLeft == yawRight) 0.0 else if (yawLeft) -ARROW_PIXELS else ARROW_PIXELS
+        }
 
         // Save on packet spam
         if (xRot != xRotOld || yRot != yRotOld) {
@@ -140,5 +151,10 @@ class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entity
             xRotOld = xRot
             yRotOld = yRot
         }
+    }
+
+    companion object {
+        // Fake mouse movement (pixel/tick) for each arrow key
+        private const val ARROW_PIXELS = 20.0
     }
 }
