@@ -11,7 +11,10 @@ import net.minecraft.client.Minecraft
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.level.Level
+import net.minecraft.world.phys.Vec3
+import org.joml.Vector3d
 import org.joml.Vector3f
 import org.valkyrienskies.mod.common.config.VSKeyBindings
 import org.valkyrienskies.mod.common.getShipManagingPos
@@ -40,6 +43,13 @@ class ControlSeatEntity(entityType: EntityType<*>, level: Level) : Entity(entity
             sendDrivingPacket()
             sendMousePacket()
         }
+    }
+
+    override fun kill() {
+        with (vsCore.simplePacketNetworking) {
+            ControlSeatInputPacket(Vector3f(), 0.0f, false).sendToServer()
+        }
+        super.kill()
     }
 
     private fun sendDrivingPacket() {
